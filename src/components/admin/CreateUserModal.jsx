@@ -37,6 +37,7 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
   const [loading, setLoading] = useState(false);
   const [createdUserInfo, setCreatedUserInfo] = useState(null);
   const [credentialsCopied, setCredentialsCopied] = useState(false);
+  const [emailStatus, setEmailStatus] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
 
   // Al abrir el modal, generar una clave temporal fresca
   useEffect(() => {
@@ -45,6 +46,7 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
       setCopied(false);
       setCreatedUserInfo(null);
       setCredentialsCopied(false);
+      setEmailStatus('idle');
       setFormData({
         nombre: '',
         correo: '',
@@ -162,6 +164,29 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
       waUrl,
       accessMessage
     });
+
+    // Envío automático de credenciales por correo electrónico en segundo plano
+    setEmailStatus('sending');
+    fetch('/api/send-welcome-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre: newUser.nombre,
+        correo: newUser.correo,
+        password: cleanPassword,
+        loginUrl
+      })
+    })
+      .then((res) => {
+        if (res.ok) {
+          setEmailStatus('sent');
+        } else {
+          setEmailStatus('error');
+        }
+      })
+      .catch(() => {
+        setEmailStatus('error');
+      });
   };
 
   return (
@@ -275,6 +300,24 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
                   {credentialsCopied ? <Check size={15} /> : <Copy size={15} />}
                   {credentialsCopied ? '¡Copiado!' : 'Copiar Datos'}
                 </button>
+              </div>
+
+              {/* Estado de envío automático por correo */}
+              <div className={`px-3.5 py-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-2 ${
+                emailStatus === 'sent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
+                  : emailStatus === 'sending'
+                    ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300'
+                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
+              }`}>
+                <Mail size={14} className="shrink-0" />
+                <span>
+                  {emailStatus === 'sent'
+                    ? 'Correo de acceso enviado automáticamente.'
+                    : emailStatus === 'sending'
+                      ? 'Enviando correo de acceso automáticamente...'
+                      : 'No se pudo enviar el correo automático. Usa WhatsApp o Copiar Datos.'}
+                </span>
               </div>
 
               <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 font-medium">
