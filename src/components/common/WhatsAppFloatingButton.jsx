@@ -30,9 +30,9 @@ export default function WhatsAppFloatingButton() {
               href={WHATSAPP_GROUP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors leading-tight"
+              className="hover:text-[#128C7E] dark:hover:text-[#25D366] transition-colors leading-tight"
             >
-              👋 ¡Únete a nuestro <strong className="text-emerald-600 dark:text-emerald-400">Grupo de WhatsApp</strong>!
+              👋 ¡Únete a nuestro <strong className="text-[#128C7E] dark:text-[#25D366]">Grupo de WhatsApp</strong>!
             </a>
             <button
               type="button"
@@ -53,23 +53,19 @@ export default function WhatsAppFloatingButton() {
         rel="noopener noreferrer"
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-400 text-white flex items-center justify-center shadow-lg shadow-emerald-500/35 hover:shadow-xl hover:shadow-emerald-500/50 transition-all duration-300 relative group"
+        className="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] flex items-center justify-center shadow-lg shadow-[#25D366]/35 hover:shadow-xl hover:shadow-[#25D366]/50 transition-all duration-300 relative group"
         title="Unirse al Grupo Oficial de WhatsApp de SISNETS"
         aria-label="Unirse al Grupo de WhatsApp"
       >
         {/* Efecto de pulso radiante */}
-        <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-25 pointer-events-none" />
+        <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-25 pointer-events-none" />
 
-        {/* Ícono de WhatsApp Vectorial */}
-        <svg
-          viewBox="0 0 24 24"
-          width="30"
-          height="30"
-          fill="currentColor"
-          className="relative z-10 drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
-        >
-          <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24M8.53 7.33c-.16 0-.35.06-.53.26-.18.2-.7.68-.7 1.66s.72 1.93.82 2.06c.1.14 1.38 2.18 3.4 3.01.48.2.85.32 1.15.41.48.15.92.13 1.27.08.39-.06 1.2-.49 1.37-.96.17-.48.17-.88.12-.97-.05-.08-.19-.14-.4-.24s-1.2-.59-1.39-.66-.32-.1-.46.1-.53.66-.65.8-.24.16-.45.06c-.21-.1-.89-.33-1.69-1.05-.63-.56-1.05-1.25-1.17-1.46-.12-.21-.01-.33.09-.43.09-.09.21-.24.32-.36.1-.12.14-.21.21-.35.07-.14.03-.27-.02-.37-.05-.1-.46-1.1-.63-1.51-.17-.4-.34-.35-.46-.35" />
-        </svg>
+        {/* Logo oficial de WhatsApp */}
+        <img
+          src="/logo-wsp.png"
+          alt="WhatsApp"
+          className="w-10 h-10 object-contain relative z-10 drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
+        />
       </motion.a>
     </aside>
   );
