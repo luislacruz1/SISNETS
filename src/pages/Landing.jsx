@@ -164,7 +164,7 @@ export default function Landing() {
     }
   };
 
-  // Efecto de seguridad: si el usuario no es admin y está en una pestaña restringida, redirigir a directorio
+  // Efecto de seguridad: si el usuario no es admin y está en una pestaña de admin, redirigir a directorio
   useEffect(() => {
     if (user && user.rol !== 'admin' && ['dashboard', 'usuarios', 'reportes', 'metricas'].includes(adminTab)) {
       setAdminTab('directorio');

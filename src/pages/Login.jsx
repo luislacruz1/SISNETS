@@ -382,11 +382,18 @@ export default function Login() {
         localStorage.removeItem('sisnets_remember_correo');
       }
 
-      try {
-        localStorage.setItem('sisnets_active_admin_tab', targetUser.rol === 'admin' ? 'dashboard' : 'directorio');
-      } catch (e) {}
+      const normalizedUser = {
+        ...targetUser,
+        debeCambiarPassword: !!(targetUser.debeCambiarPassword ?? targetUser.debecambiarpassword)
+      };
 
-      login(targetUser);
+      if (normalizedUser.rol !== 'admin') {
+        try {
+          localStorage.setItem('sisnets_active_admin_tab', 'directorio');
+        } catch (e) {}
+      }
+
+      login(normalizedUser);
       window.dispatchEvent(new Event('sisnets_users_updated'));
 
       Swal.fire({
