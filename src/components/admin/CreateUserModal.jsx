@@ -127,7 +127,12 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
       onUserCreated(newUser);
     }
 
-    // Alerta con las credenciales creadas para que el admin las copie y entregue
+    const loginUrl = typeof window !== 'undefined' ? window.location.origin : 'https://sisnets.vercel.app';
+    const waDigits = newUser.telefono.replace(/[^0-9]/g, '');
+    const accessMessage = `¡Hola ${newUser.nombre}! Bienvenida(o) a *SISNETS* (Red de Trabajo Social).\n\nTus datos de acceso son:\n🔗 *Enlace:* ${loginUrl}\n📧 *Correo:* ${newUser.correo}\n🔑 *Contraseña temporal:* ${cleanPassword}\n\n_Al ingresar por primera vez, el sistema te pedirá cambiar tu contraseña._`;
+    const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(accessMessage)}`;
+
+    // Alerta con las credenciales creadas para que el admin las envíe o copie
     Swal.fire({
       icon: 'success',
       title: '¡Usuario Registrado Exitosamente!',
@@ -143,10 +148,49 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
             <strong>Clave Temporal:</strong> <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-family: monospace;">${cleanPassword}</span>
           </p>
         </div>
-        <p style="font-size: 11px; color: #64748b; margin-top: 12px;">
-          Comparte esta clave temporal con la colega. Al ingresar por primera vez, el sistema le solicitará cambiar su contraseña.
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <a
+            href="${waUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #10b981; color: #ffffff; border-radius: 12px; font-size: 12px; font-weight: 800; text-decoration: none; text-transform: uppercase; letter-spacing: 0.04em;"
+          >
+            Enviar por WhatsApp
+          </a>
+          <button
+            type="button"
+            id="btn-copy-credentials"
+            style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #f1f5f9; color: #0A1128; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em;"
+          >
+            Copiar Datos
+          </button>
+        </div>
+        <p style="font-size: 11px; color: #64748b; margin-top: 10px;">
+          Al ingresar por primera vez, el sistema le solicitará cambiar su contraseña.
         </p>
       `,
+      didOpen: () => {
+        const copyBtn = document.getElementById('btn-copy-credentials');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(accessMessage);
+              copyBtn.textContent = '¡Copiado!';
+              copyBtn.style.background = '#e0f2fe';
+              copyBtn.style.color = '#0369a1';
+              copyBtn.style.borderColor = '#7dd3fc';
+              setTimeout(() => {
+                copyBtn.textContent = 'Copiar Datos';
+                copyBtn.style.background = '#f1f5f9';
+                copyBtn.style.color = '#0A1128';
+                copyBtn.style.borderColor = '#cbd5e1';
+              }, 2000);
+            } catch (err) {
+              console.error('Error al copiar credenciales:', err);
+            }
+          });
+        }
+      },
       confirmButtonText: 'Entendido y Cerrar',
       confirmButtonColor: '#0A1128',
       customClass: {
