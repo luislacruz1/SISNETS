@@ -275,7 +275,7 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
                   href={createdUserInfo.waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  className="py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-xs uppercase tracking-wider shadow-md shadow-[#25D366]/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                 >
                   <img src="/logo-wsp.png" alt="WhatsApp" className="w-4 h-4 object-contain shrink-0" />
                   Enviar por WhatsApp

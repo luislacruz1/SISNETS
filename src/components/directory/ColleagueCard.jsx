@@ -227,33 +227,31 @@ export default function ColleagueCard({
         </div>
       </div>
 
-      {/* 4. BOTÓN WHATSAPP DIRECTO (Diseño exacto de la captura) */}
+      {/* 4. BOTÓN WHATSAPP DIRECTO */}
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
         <motion.button
           type="button"
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => handleContactClick(card)}
-          className="w-full p-2.5 sm:p-3 rounded-2xl bg-[#E6F9F3] dark:bg-emerald-950/40 border-2 border-[#10B981] hover:bg-[#D8F5EC] dark:hover:bg-emerald-950/60 flex items-center justify-between gap-2 transition-all shadow-xs group/btn cursor-pointer"
+          className="w-full p-2.5 sm:p-3 rounded-2xl bg-[#25D366]/10 dark:bg-[#25D366]/15 border-2 border-[#25D366] hover:bg-[#25D366]/20 dark:hover:bg-[#25D366]/25 flex items-center justify-between gap-2 transition-all shadow-xs group/btn cursor-pointer"
           title={`Abrir WhatsApp directo con ${card.nombre}`}
         >
-          {/* Lado izquierdo: Logo WhatsApp y textos */}
+          {/* Lado izquierdo: Logo WhatsApp sin fondo y textos */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-white dark:bg-emerald-900/50 border border-emerald-200/80 dark:border-emerald-700/60 flex items-center justify-center shrink-0 shadow-sm p-1.5">
-              <img src="/logo-wsp.png" alt="WhatsApp" className="w-full h-full object-contain" />
-            </div>
+            <img src="/logo-wsp.png" alt="WhatsApp" className="w-9 h-9 object-contain shrink-0" />
             <div className="text-left min-w-0">
-              <span className="block text-[9px] font-black uppercase tracking-wider text-[#0F766E] dark:text-emerald-400 leading-none">
+              <span className="block text-[9px] font-black uppercase tracking-wider text-[#128C7E] dark:text-[#25D366] leading-none">
                 WhatsApp Directo
               </span>
-              <span className="text-[13px] font-black text-[#064E3B] dark:text-white tracking-tight leading-snug mt-0.5 block truncate">
+              <span className="text-[13px] font-black text-[#075E54] dark:text-white tracking-tight leading-snug mt-0.5 block truncate">
                 {card.telefono}
               </span>
             </div>
           </div>
 
-          {/* Lado derecho: Pastilla verde redondeada DIRECTO */}
-          <span className="px-3 py-1 rounded-full bg-[#00C48C] hover:bg-[#00B07D] text-white text-[10px] font-black uppercase tracking-wider shrink-0 shadow-xs">
+          {/* Lado derecho: Pastilla verde WhatsApp DIRECTO */}
+          <span className="px-3 py-1 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[10px] font-black uppercase tracking-wider shrink-0 shadow-xs">
             Directo
           </span>
         </motion.button>
