@@ -157,8 +157,8 @@ export default function MyProfileView({
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1 flex items-center gap-1">
-                  <Phone size={13} className="text-emerald-500" />
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1 flex items-center gap-1.5">
+                  <img src="/logo-wsp.png" alt="WhatsApp" className="w-3.5 h-3.5 object-contain shrink-0" />
                   WhatsApp de Contacto
                 </span>
                 <a

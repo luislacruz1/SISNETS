@@ -237,10 +237,10 @@ export default function ColleagueCard({
           className="w-full p-2.5 sm:p-3 rounded-2xl bg-[#E6F9F3] dark:bg-emerald-950/40 border-2 border-[#10B981] hover:bg-[#D8F5EC] dark:hover:bg-emerald-950/60 flex items-center justify-between gap-2 transition-all shadow-xs group/btn cursor-pointer"
           title={`Abrir WhatsApp directo con ${card.nombre}`}
         >
-          {/* Lado izquierdo: Ícono squircle verde esmeralda y textos */}
+          {/* Lado izquierdo: Logo WhatsApp y textos */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#00C48C] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Phone size={15} className="fill-white text-white" />
+            <div className="w-9 h-9 rounded-xl bg-white dark:bg-emerald-900/50 border border-emerald-200/80 dark:border-emerald-700/60 flex items-center justify-center shrink-0 shadow-sm p-1.5">
+              <img src="/logo-wsp.png" alt="WhatsApp" className="w-full h-full object-contain" />
             </div>
             <div className="text-left min-w-0">
               <span className="block text-[9px] font-black uppercase tracking-wider text-[#0F766E] dark:text-emerald-400 leading-none">

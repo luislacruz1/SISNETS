@@ -282,8 +282,8 @@ export default function UsersManagement({
 
                       {/* WhatsApp de Contacto */}
                       <div className="flex items-center gap-2.5 min-w-0" title={`WhatsApp: ${u.telefono || 'Sin teléfono'}`}>
-                        <div className="w-7 h-7 rounded-lg bg-emerald-500/10 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                          <Phone size={13} className="fill-emerald-600 dark:fill-emerald-400" />
+                        <div className="w-7 h-7 rounded-lg bg-emerald-500/10 dark:bg-emerald-950/60 flex items-center justify-center shrink-0 p-1">
+                          <img src="/logo-wsp.png" alt="WhatsApp" className="w-full h-full object-contain" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <span className="block text-[8px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">

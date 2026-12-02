@@ -349,7 +349,7 @@ export const CommunityBoardView = ({ currentUser }) => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-medium text-xs transition-colors border border-slate-200/60"
                   >
-                    <Share2 className="w-3.5 h-3.5" />
+                    <img src="/logo-wsp.png" alt="WhatsApp" className="w-4 h-4 object-contain shrink-0" />
                     Articular por WhatsApp
                   </a>
                 </div>
