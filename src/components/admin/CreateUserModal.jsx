@@ -10,7 +10,9 @@ import {
   Check,
   UserPlus,
   ShieldCheck,
-  KeyRound
+  KeyRound,
+  MessageCircle,
+  CheckCircle2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Swal from 'sweetalert2';
@@ -33,12 +35,16 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
   const [tempPassword, setTempPassword] = useState('');
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [createdUserInfo, setCreatedUserInfo] = useState(null);
+  const [credentialsCopied, setCredentialsCopied] = useState(false);
 
   // Al abrir el modal, generar una clave temporal fresca
   useEffect(() => {
     if (isOpen) {
       setTempPassword(generateTempPassword());
       setCopied(false);
+      setCreatedUserInfo(null);
+      setCredentialsCopied(false);
       setFormData({
         nombre: '',
         correo: '',
@@ -66,7 +72,7 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
 
     const cleanNombre = formData.nombre.trim();
     const cleanCorreo = formData.correo.trim().toLowerCase();
-    const cleanTelefono = formData.telefono.trim();
+    const cleanTelefono = formData.telefono.replace(/[^0-9]/g, '');
     const cleanPassword = (tempPassword || generateTempPassword()).trim();
 
     if (!cleanNombre || !cleanCorreo || !cleanTelefono) {
@@ -74,6 +80,16 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
         icon: 'warning',
         title: 'Campos Incompletos',
         text: 'Por favor completa el nombre, correo y teléfono del usuario.',
+        confirmButtonColor: '#0A1128'
+      });
+      return;
+    }
+
+    if (cleanTelefono.length !== 9) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Número de WhatsApp inválido',
+        text: 'El número de WhatsApp debe tener exactamente 9 dígitos.',
         confirmButtonColor: '#0A1128'
       });
       return;
@@ -129,76 +145,8 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
 
     const loginUrl = typeof window !== 'undefined' ? window.location.origin : 'https://sisnets.vercel.app';
     const waDigits = newUser.telefono.replace(/[^0-9]/g, '');
-    const accessMessage = `¡Hola ${newUser.nombre}! Bienvenida(o) a *SISNETS* (Red de Trabajo Social).\n\nTus datos de acceso son:\n🔗 *Enlace:* ${loginUrl}\n📧 *Correo:* ${newUser.correo}\n🔑 *Contraseña temporal:* ${cleanPassword}\n\n_Al ingresar por primera vez, el sistema te pedirá cambiar tu contraseña._`;
+    const accessMessage = `¡Hola ${newUser.nombre}! Bienvenida(o) a SISNETS.\n\nTus datos de acceso son:\n🔗 Enlace: ${loginUrl}\n📧 Correo: ${newUser.correo}\n🔑 Contraseña temporal: ${cleanPassword}\n\nAl ingresar por primera vez, el sistema te pedirá cambiar tu contraseña.`;
     const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(accessMessage)}`;
-
-    // Alerta con las credenciales creadas para que el admin las envíe o copie
-    Swal.fire({
-      icon: 'success',
-      title: '¡Usuario Registrado Exitosamente!',
-      html: `
-        <div style="text-align: left; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; margin-top: 10px;">
-          <p style="font-size: 13px; font-weight: 700; color: #0A1128; margin-bottom: 6px;">
-            ${newUser.nombre}
-          </p>
-          <p style="font-size: 12px; color: #475569; margin: 4px 0;">
-            <strong>Correo:</strong> ${newUser.correo}
-          </p>
-          <p style="font-size: 12px; color: #475569; margin: 4px 0;">
-            <strong>Clave Temporal:</strong> <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-family: monospace;">${cleanPassword}</span>
-          </p>
-        </div>
-        <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <a
-            href="${waUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #10b981; color: #ffffff; border-radius: 12px; font-size: 12px; font-weight: 800; text-decoration: none; text-transform: uppercase; letter-spacing: 0.04em;"
-          >
-            Enviar por WhatsApp
-          </a>
-          <button
-            type="button"
-            id="btn-copy-credentials"
-            style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #f1f5f9; color: #0A1128; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em;"
-          >
-            Copiar Datos
-          </button>
-        </div>
-        <p style="font-size: 11px; color: #64748b; margin-top: 10px;">
-          Al ingresar por primera vez, el sistema le solicitará cambiar su contraseña.
-        </p>
-      `,
-      didOpen: () => {
-        const copyBtn = document.getElementById('btn-copy-credentials');
-        if (copyBtn) {
-          copyBtn.addEventListener('click', async () => {
-            try {
-              await navigator.clipboard.writeText(accessMessage);
-              copyBtn.textContent = '¡Copiado!';
-              copyBtn.style.background = '#e0f2fe';
-              copyBtn.style.color = '#0369a1';
-              copyBtn.style.borderColor = '#7dd3fc';
-              setTimeout(() => {
-                copyBtn.textContent = 'Copiar Datos';
-                copyBtn.style.background = '#f1f5f9';
-                copyBtn.style.color = '#0A1128';
-                copyBtn.style.borderColor = '#cbd5e1';
-              }, 2000);
-            } catch (err) {
-              console.error('Error al copiar credenciales:', err);
-            }
-          });
-        }
-      },
-      confirmButtonText: 'Entendido y Cerrar',
-      confirmButtonColor: '#0A1128',
-      customClass: {
-        popup: 'rounded-3xl',
-        title: 'text-base font-black',
-        confirmButton: 'rounded-xl px-5 py-2.5 font-bold text-xs uppercase'
-      }
-    });
 
     setFormData({
       nombre: '',
@@ -207,7 +155,13 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
     });
 
     setLoading(false);
-    onClose();
+    setCreatedUserInfo({
+      nombre: newUser.nombre,
+      correo: newUser.correo,
+      password: cleanPassword,
+      waUrl,
+      accessMessage
+    });
   };
 
   return (
@@ -229,6 +183,117 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
           transition={{ duration: 0.22, ease: 'easeOut' }}
           className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden relative z-10 flex flex-col"
         >
+          {createdUserInfo ? (
+            <div className="p-6 sm:p-7 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+                    <CheckCircle2 size={24} />
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-black text-[#0A1128] dark:text-white tracking-tight leading-tight">
+                      ¡Usuario Registrado!
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                      Credenciales listas para compartir
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreatedUserInfo(null);
+                    onClose();
+                  }}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  title="Cerrar"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Tarjeta de Credenciales */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700/80 space-y-3">
+                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-200/80 dark:border-slate-700/80">
+                  <div className="w-8 h-8 rounded-xl bg-[#0A1128] dark:bg-cyan-500/20 text-white dark:text-cyan-400 flex items-center justify-center shrink-0">
+                    <User size={15} />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      Colega Registrada
+                    </span>
+                    <span className="block text-sm font-black text-[#0A1128] dark:text-white truncate">
+                      {createdUserInfo.nombre}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold">Correo:</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                      {createdUserInfo.correo}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold">Clave Temporal:</span>
+                    <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-mono font-black tracking-wider">
+                      {createdUserInfo.password}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Botones de Envío y Copiado */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a
+                  href={createdUserInfo.waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                >
+                  <MessageCircle size={15} />
+                  Enviar por WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(createdUserInfo.accessMessage);
+                      setCredentialsCopied(true);
+                      setTimeout(() => setCredentialsCopied(false), 2000);
+                    } catch (err) {
+                      console.error('Error al copiar credenciales:', err);
+                    }
+                  }}
+                  className={`py-2.5 px-4 rounded-xl font-black text-xs uppercase tracking-wider border transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer ${
+                    credentialsCopied
+                      ? 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-400 text-cyan-700 dark:text-cyan-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {credentialsCopied ? <Check size={15} /> : <Copy size={15} />}
+                  {credentialsCopied ? '¡Copiado!' : 'Copiar Datos'}
+                </button>
+              </div>
+
+              <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 font-medium">
+                Al ingresar por primera vez, el sistema le solicitará cambiar su contraseña.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setCreatedUserInfo(null);
+                  onClose();
+                }}
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1E2B58] via-[#141E3E] to-[#0A1128] hover:from-[#25366D] hover:via-[#1A264F] hover:to-[#0D1533] text-white font-black text-xs uppercase tracking-wider shadow-md shadow-[#0A1128]/25 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                Entendido y Cerrar
+              </button>
+            </div>
+          ) : (
+            <>
           {/* Barra superior con gradiente corporativo (Sidebar midnight navy) */}
           <div className="h-1.5 w-full bg-gradient-to-r from-[#1E2B58] via-[#141E3E] to-[#0A1128] shrink-0" />
 
@@ -286,9 +351,13 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
                 <input
                   type="tel"
                   required
-                  placeholder="+51 987 654 321"
+                  maxLength={9}
+                  placeholder="987654321"
                   value={formData.telefono}
-                  onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 9);
+                    setFormData({ ...formData, telefono: digits });
+                  }}
                   className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-2.5 px-3.5 text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
                 />
               </div>
@@ -395,6 +464,8 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
               </button>
             </div>
           </form>
+            </>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>
