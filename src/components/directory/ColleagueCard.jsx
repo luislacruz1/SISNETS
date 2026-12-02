@@ -185,11 +185,11 @@ export default function ColleagueCard({
           </div>
         </div>
 
-        {/* 2. DATOS LABORALES (Líneas limpias e íconos con color definido del Sidebar) */}
-        <div className="py-2.5 border-y border-slate-100 dark:border-slate-800/80 space-y-1.5 text-xs mb-3.5">
+        {/* 2. DATOS LABORALES (Íconos con color encendido para resaltar) */}
+        <div className="py-2.5 border-y border-slate-100 dark:border-slate-800/80 space-y-2 text-xs mb-3.5">
           {/* Centro Laboral */}
-          <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-            <div className="w-5 h-5 rounded-lg bg-[#1E2B58]/10 dark:bg-slate-800 text-[#1E2B58] dark:text-cyan-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200">
+            <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
               <Building2 size={13} />
             </div>
             <span className="font-bold truncate">{card.institucion}</span>
@@ -197,8 +197,8 @@ export default function ColleagueCard({
 
           {/* Cargo que ocupa */}
           {card.cargo && (
-            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-[11.5px]">
-              <div className="w-5 h-5 rounded-lg bg-[#1E2B58]/10 dark:bg-slate-800 text-[#1E2B58] dark:text-cyan-400 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300 text-[11.5px]">
+              <div className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                 <Briefcase size={13} />
               </div>
               <span className="font-semibold truncate">{card.cargo}</span>
@@ -206,7 +206,7 @@ export default function ColleagueCard({
           )}
         </div>
 
-        {/* 3. ÁREAS DE ORIENTACIÓN (Minimalista con viñetas sutiles) */}
+        {/* 3. ÁREAS DE ORIENTACIÓN (Viñetas con verde encendido) */}
         <div className="mb-4">
           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
             Orientación y Apoyo:
@@ -217,8 +217,8 @@ export default function ColleagueCard({
                 key={i}
                 className="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug"
               >
-                <div className="w-4 h-4 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={11} strokeWidth={3} />
+                <div className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                  <Check size={10} strokeWidth={3.5} />
                 </div>
                 <span>{f}</span>
               </div>
