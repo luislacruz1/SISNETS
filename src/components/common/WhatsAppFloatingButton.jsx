@@ -46,25 +46,25 @@ export default function WhatsAppFloatingButton() {
         )}
       </AnimatePresence>
 
-      {/* Botón flotante circular principal */}
+      {/* Botón flotante principal */}
       <motion.a
         href={WHATSAPP_GROUP_URL}
         target="_blank"
         rel="noopener noreferrer"
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] flex items-center justify-center shadow-lg shadow-[#25D366]/35 hover:shadow-xl hover:shadow-[#25D366]/50 transition-all duration-300 relative group"
+        className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/45 transition-all duration-300 relative group"
         title="Unirse al Grupo Oficial de WhatsApp de SISNETS"
         aria-label="Unirse al Grupo de WhatsApp"
       >
         {/* Efecto de pulso radiante */}
-        <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-25 pointer-events-none" />
+        <span className="absolute inset-0 rounded-2xl bg-[#25D366] animate-ping opacity-25 pointer-events-none" />
 
         {/* Logo oficial de WhatsApp */}
         <img
           src="/logo-wsp.png"
           alt="WhatsApp"
-          className="w-10 h-10 object-contain relative z-10 drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
+          className="w-14 h-14 rounded-2xl object-cover relative z-10 drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
         />
       </motion.a>
     </aside>
