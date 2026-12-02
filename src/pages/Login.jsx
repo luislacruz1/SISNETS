@@ -382,6 +382,10 @@ export default function Login() {
         localStorage.removeItem('sisnets_remember_correo');
       }
 
+      try {
+        localStorage.setItem('sisnets_active_admin_tab', targetUser.rol === 'admin' ? 'dashboard' : 'directorio');
+      } catch (e) {}
+
       login(targetUser);
       window.dispatchEvent(new Event('sisnets_users_updated'));
 

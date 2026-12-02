@@ -127,7 +127,7 @@ export default function Landing() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
-    if (user?.debeCambiarPassword) {
+    if (user?.debeCambiarPassword || user?.debecambiarpassword) {
       setIsChangePassModalOpen(true);
     }
   }, [user]);
@@ -164,9 +164,9 @@ export default function Landing() {
     }
   };
 
-  // Efecto de seguridad: si el usuario no es admin y está en dashboard, redirigir a directorio
+  // Efecto de seguridad: si el usuario no es admin y está en una pestaña restringida, redirigir a directorio
   useEffect(() => {
-    if (user && user.rol !== 'admin' && adminTab === 'dashboard') {
+    if (user && user.rol !== 'admin' && ['dashboard', 'usuarios', 'reportes', 'metricas'].includes(adminTab)) {
       setAdminTab('directorio');
     }
   }, [user, adminTab]);
