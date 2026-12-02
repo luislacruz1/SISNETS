@@ -1,11 +1,15 @@
+import nodemailer from 'nodemailer';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: 'RESEND_API_KEY no configurada en Vercel' });
+  const gmailUser = process.env.GMAIL_USER;
+  const gmailPass = process.env.GMAIL_APP_PASSWORD;
+
+  if (!gmailUser || !gmailPass) {
+    return res.status(500).json({ error: 'GMAIL_USER o GMAIL_APP_PASSWORD no configuradas en Vercel' });
   }
 
   const { nombre, correo, password, loginUrl } = req.body || {};
@@ -15,7 +19,6 @@ export default async function handler(req, res) {
   }
 
   const appUrl = loginUrl || 'https://sisnets.vercel.app';
-  const fromEmail = process.env.RESEND_FROM_EMAIL || 'SISNETS <onboarding@resend.dev>';
 
   const htmlContent = `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; background-color: #f8fafc; padding: 24px; border-radius: 16px;">
@@ -62,27 +65,23 @@ export default async function handler(req, res) {
   `;
 
   try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [correo],
-        subject: 'Bienvenida(o) a SISNETS — Tus datos de acceso',
-        html: htmlContent
-      })
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: gmailUser,
+        pass: gmailPass
+      }
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status).json({ error: data?.message || 'Error enviando correo con Resend' });
-    }
+    const info = await transporter.sendMail({
+      from: `"SISNETS" <${gmailUser}>`,
+      to: correo,
+      subject: 'Bienvenida(o) a SISNETS — Tus datos de acceso',
+      html: htmlContent
+    });
 
-    return res.status(200).json({ ok: true, id: data.id });
+    return res.status(200).json({ ok: true, id: info.messageId });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Error interno al enviar correo' });
+    return res.status(500).json({ error: err.message || 'Error interno al enviar correo con Gmail' });
   }
 }
