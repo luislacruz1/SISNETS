@@ -189,7 +189,7 @@ export default function ColleagueCard({
         <div className="py-2.5 border-y border-slate-100 dark:border-slate-800/80 space-y-2 text-xs mb-3.5">
           {/* Centro Laboral */}
           <div className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200">
-            <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#1E2B58] via-[#141E3E] to-[#0A1128] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Building2 size={13} />
             </div>
             <span className="font-bold truncate">{card.institucion}</span>
@@ -198,7 +198,7 @@ export default function ColleagueCard({
           {/* Cargo que ocupa */}
           {card.cargo && (
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300 text-[11.5px]">
-              <div className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#1E2B58] via-[#141E3E] to-[#0A1128] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <Briefcase size={13} />
               </div>
               <span className="font-semibold truncate">{card.cargo}</span>
