@@ -217,7 +217,7 @@ export default function ColleagueCard({
                 key={i}
                 className="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug"
               >
-                <div className="w-4 h-4 rounded-full bg-cyan-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                <div className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                   <Check size={10} strokeWidth={3.5} />
                 </div>
                 <span>{f}</span>
