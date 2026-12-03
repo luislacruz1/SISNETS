@@ -258,6 +258,26 @@ export default function AccountView({
                 className="hidden"
               />
             </label>
+
+            {/* Botón flotante para eliminar foto si existe */}
+            {avatar && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAvatar('');
+                  const updatedData = { ...user, avatar: '' };
+                  if (onSaveProfile) {
+                    onSaveProfile(updatedData);
+                  } else if (updateUser) {
+                    updateUser({ avatar: '' });
+                  }
+                }}
+                className="absolute -bottom-1.5 -left-1.5 w-8 h-8 rounded-xl bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-600/30 cursor-pointer transition transform hover:scale-110 active:scale-95"
+                title="Eliminar foto de perfil"
+              >
+                <X size={15} strokeWidth={2.5} />
+              </button>
+            )}
           </div>
 
           {/* Información del Perfil y Badges */}

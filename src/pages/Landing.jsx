@@ -852,21 +852,23 @@ export default function Landing() {
         (cleanCardName && user.nombre?.toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim() === cleanCardName)
       );
 
-      if (isSessionUser && user.avatar && user.avatar !== '/logo.png' && user.avatar !== '/logo.svg') {
-        return { ...card, avatar: user.avatar };
+      if (isSessionUser) {
+        const validUserAvatar = user.avatar && user.avatar !== '/logo.png' && user.avatar !== '/logo.svg' ? user.avatar : null;
+        return { ...card, avatar: validUserAvatar };
       }
 
-      // 2. Buscar en registeredUsers
+      // 2. Buscar en registeredUsers (solo coincidencia exacta por ID, correo o nombre completo exacto)
       const author = registeredUsers.find((u) => {
         const uEmail = (u.correo || '').toLowerCase().trim();
         if (cardEmail && uEmail && cardEmail === uEmail) return true;
         if ((card.user_id && card.user_id === u.id) || (card.usuario_id && card.usuario_id === u.id) || (card.creadoPor && card.creadoPor === u.id)) return true;
         const uName = (u.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
-        return cleanCardName && uName && (cleanCardName === uName || cleanCardName.includes(uName) || uName.includes(cleanCardName));
+        return cleanCardName && uName && cleanCardName === uName;
       });
 
-      if (author?.avatar && author.avatar !== '/logo.png' && author.avatar !== '/logo.svg') {
-        return { ...card, avatar: author.avatar };
+      if (author) {
+        const validAuthorAvatar = author.avatar && author.avatar !== '/logo.png' && author.avatar !== '/logo.svg' ? author.avatar : null;
+        return { ...card, avatar: validAuthorAvatar };
       }
 
       return card;
