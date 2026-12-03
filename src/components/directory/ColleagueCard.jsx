@@ -212,7 +212,7 @@ export default function ColleagueCard({
           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
             Orientación y Apoyo:
           </span>
-          <div className={`space-y-1.5 ${fortalezasList.length > 3 ? 'max-h-[116px] overflow-y-auto pr-2' : ''}`}>
+          <div className={`space-y-1.5 ${fortalezasList.length > 3 ? 'max-h-[116px] overflow-y-auto pr-2 custom-scrollbar' : ''}`}>
             {fortalezasList.map((f, i) => (
               <div
                 key={i}
