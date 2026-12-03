@@ -41,7 +41,6 @@ export default function ColleagueCard({
   handleContactClick
 }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const [showAllFortalezas, setShowAllFortalezas] = useState(false);
   const isPracticante = card.condicion === 'practicante' || card.tipo?.toLowerCase().includes('practicante');
 
   // Buscar avatar del autor en registeredUsers o en el usuario activo si la ficha no tiene foto directa
@@ -208,13 +207,13 @@ export default function ColleagueCard({
           )}
         </div>
 
-        {/* 3. ÁREAS DE ORIENTACIÓN (Viñetas con verde encendido) */}
+        {/* 3. ÁREAS DE ORIENTACIÓN (Con scroll lateral si hay más de 3 para no deformar los cards) */}
         <div className="mb-4">
           <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
             Orientación y Apoyo:
           </span>
-          <div className="space-y-1.5">
-            {(showAllFortalezas ? fortalezasList : fortalezasList.slice(0, 3)).map((f, i) => (
+          <div className={`space-y-1.5 ${fortalezasList.length > 3 ? 'max-h-[116px] overflow-y-auto pr-2' : ''}`}>
+            {fortalezasList.map((f, i) => (
               <div
                 key={i}
                 className="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug"
@@ -226,24 +225,6 @@ export default function ColleagueCard({
               </div>
             ))}
           </div>
-
-          {fortalezasList.length > 3 && (
-            <button
-              type="button"
-              onClick={() => setShowAllFortalezas((prev) => !prev)}
-              className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-cyan-400 hover:text-blue-700 dark:hover:text-cyan-300 transition-colors cursor-pointer"
-            >
-              <span>
-                {showAllFortalezas
-                  ? 'Ver menos'
-                  : `Ver ${fortalezasList.length - 3} más`}
-              </span>
-              <ChevronDown
-                size={13}
-                className={`transition-transform duration-200 ${showAllFortalezas ? 'rotate-180' : ''}`}
-              />
-            </button>
-          )}
         </div>
       </div>
 
