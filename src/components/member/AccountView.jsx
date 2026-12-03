@@ -9,7 +9,8 @@ import {
   User,
   Crown,
   FileText,
-  ArrowRight
+  ArrowRight,
+  X
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { updateRemoteUser } from '../../lib/dataSyncService';
