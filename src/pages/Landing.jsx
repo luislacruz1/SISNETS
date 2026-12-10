@@ -894,7 +894,7 @@ export default function Landing() {
         (card.apoyo && card.apoyo.toLowerCase().includes(term)) ||
         (card.sector && card.sector.toLowerCase().includes(term));
       return matchFilter && matchSearch;
-    });
+    }).sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
   }, [enrichedMentorCards, selectedFilter, searchTerm]);
 
   // Usuarias enriquecidas reactivamente con su foto de perfil (desde usuario activo o sus fichas publicadas)
@@ -923,7 +923,7 @@ export default function Landing() {
           if (cardEmail && uEmail && cardEmail === uEmail) return true;
           if (card.user_id && card.user_id === u.id) return true;
           const cleanCardName = (card.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
-          return cleanUName && cleanCardName && (cleanUName === cleanCardName || cleanUName.includes(cleanCardName) || cleanCardName.includes(cleanUName));
+          return cleanUName && cleanCardName && cleanUName === cleanCardName;
         });
 
         if (matchingCard?.avatar) {
