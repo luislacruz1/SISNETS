@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import {
   LayoutDashboard,
   BookUser,
@@ -29,18 +29,27 @@ import Swal from 'sweetalert2';
 
 import { useAuth } from '../context/AuthContext';
 import AuthSection from '../components/AuthSection';
-import PublishSupportModal from '../components/PublishSupportModal';
-import CreateUserModal from '../components/admin/CreateUserModal';
-import ChangePasswordModal from '../components/common/ChangePasswordModal';
 import Sidebar from '../components/layout/Sidebar';
 import Navbar from '../components/layout/Navbar';
 import ColleagueCard from '../components/directory/ColleagueCard';
-import UsersManagement from '../components/admin/UsersManagement';
-import DashboardView from '../components/admin/DashboardView';
-import ReportsView from '../components/admin/ReportsView';
 import PublicLanding from '../components/public/PublicLanding';
-import MyCardsView from '../components/member/MyCardsView';
-import AccountView from '../components/member/AccountView';
+
+// Carga diferida (Code Splitting) para mejorar el rendimiento inicial en móviles
+const PublishSupportModal = lazy(() => import('../components/PublishSupportModal'));
+const CreateUserModal = lazy(() => import('../components/admin/CreateUserModal'));
+const ChangePasswordModal = lazy(() => import('../components/common/ChangePasswordModal'));
+const UsersManagement = lazy(() => import('../components/admin/UsersManagement'));
+const DashboardView = lazy(() => import('../components/admin/DashboardView'));
+const ReportsView = lazy(() => import('../components/admin/ReportsView'));
+const MyCardsView = lazy(() => import('../components/member/MyCardsView'));
+const AccountView = lazy(() => import('../components/member/AccountView'));
+
+const TabLoadingFallback = () => (
+  <div className="flex flex-col items-center justify-center py-16 px-4 text-slate-400">
+    <div className="w-8 h-8 border-3 border-slate-200 dark:border-slate-700 border-t-[#0A1128] dark:border-t-cyan-400 rounded-full animate-spin mb-3" />
+    <span className="text-xs font-bold uppercase tracking-wider">Cargando módulo...</span>
+  </div>
+);
 import { INITIAL_REGISTERED_USERS, ADMIN_RUTH_USER, LUIS_LACRUZ_USER } from '../data/demoData';
 import { isMasculineName } from '../utils/genderHelper';
 import {
@@ -1591,68 +1600,70 @@ export default function Landing() {
               )}
 
               {/* TAB 2 (ADMIN): GESTIÓN DE USUARIAS */}
-              {user.rol === 'admin' && adminTab === 'usuarios' && (
-                <UsersManagement
-                  userSearchTerm={userSearchTerm}
-                  setUserSearchTerm={setUserSearchTerm}
-                  userFilterRole={userFilterRole}
-                  setUserFilterRole={setUserFilterRole}
-                  filteredUsers={filteredUsers}
-                  registeredUsers={registeredUsers}
-                  handleExportUsersCSV={handleExportUsersCSV}
-                  handleToggleUserRole={handleToggleUserRole}
-                  handleToggleUserVerify={handleToggleUserVerify}
-                  handleToggleUserStatus={handleToggleUserStatus}
-                  handleDeleteUser={handleDeleteUser}
-                  handleUpdateUser={handleUpdateUser}
-                  onOpenCreateModal={() => setIsCreateUserModalOpen(true)}
-                />
-              )}
+              <Suspense fallback={<TabLoadingFallback />}>
+                {user.rol === 'admin' && adminTab === 'usuarios' && (
+                  <UsersManagement
+                    userSearchTerm={userSearchTerm}
+                    setUserSearchTerm={setUserSearchTerm}
+                    userFilterRole={userFilterRole}
+                    setUserFilterRole={setUserFilterRole}
+                    filteredUsers={filteredUsers}
+                    registeredUsers={registeredUsers}
+                    handleExportUsersCSV={handleExportUsersCSV}
+                    handleToggleUserRole={handleToggleUserRole}
+                    handleToggleUserVerify={handleToggleUserVerify}
+                    handleToggleUserStatus={handleToggleUserStatus}
+                    handleDeleteUser={handleDeleteUser}
+                    handleUpdateUser={handleUpdateUser}
+                    onOpenCreateModal={() => setIsCreateUserModalOpen(true)}
+                  />
+                )}
 
-              {/* TAB 3 (ADMIN): DASHBOARD INFORMATIVO */}
-              {user.rol === 'admin' && adminTab === 'dashboard' && (
-                <DashboardView
-                  metricsData={metricsData}
-                  registeredUsers={registeredUsers}
-                  mentorCards={mentorCards}
-                  onNavigateToUsers={() => setAdminTab('usuarios')}
-                  onNavigateToDirectory={() => setAdminTab('directorio')}
-                  onNavigateToReports={() => setAdminTab('reportes')}
-                />
-              )}
+                {/* TAB 3 (ADMIN): DASHBOARD INFORMATIVO */}
+                {user.rol === 'admin' && adminTab === 'dashboard' && (
+                  <DashboardView
+                    metricsData={metricsData}
+                    registeredUsers={registeredUsers}
+                    mentorCards={mentorCards}
+                    onNavigateToUsers={() => setAdminTab('usuarios')}
+                    onNavigateToDirectory={() => setAdminTab('directorio')}
+                    onNavigateToReports={() => setAdminTab('reportes')}
+                  />
+                )}
 
-              {/* TAB 4 (ADMIN): APARTADO DEDICADO DE REPORTES Y ANALÍTICA */}
-              {user.rol === 'admin' && (adminTab === 'reportes' || adminTab === 'metricas') && (
-                <ReportsView
-                  metricsData={metricsData}
-                  handleExportCSV={handleExportCSV}
-                  handleExportUsersCSV={handleExportUsersCSV}
-                />
-              )}
+                {/* TAB 4 (ADMIN): APARTADO DEDICADO DE REPORTES Y ANALÍTICA */}
+                {user.rol === 'admin' && (adminTab === 'reportes' || adminTab === 'metricas') && (
+                  <ReportsView
+                    metricsData={metricsData}
+                    handleExportCSV={handleExportCSV}
+                    handleExportUsersCSV={handleExportUsersCSV}
+                  />
+                )}
 
-              {/* TAB 4: MIS FICHAS PUBLICADAS */}
-              {adminTab === 'mis-fichas' && (
-                <MyCardsView
-                  user={user}
-                  myCards={filteredMyCards}
-                  registeredUsers={registeredUsers}
-                  onOpenPublishModal={() => setIsPublishModalOpen(true)}
-                  onEditCard={handleEditCard}
-                  onDeleteCard={handleDeleteCard}
-                  onContactClick={handleContactClick}
-                />
-              )}
+                {/* TAB 4: MIS FICHAS PUBLICADAS */}
+                {adminTab === 'mis-fichas' && (
+                  <MyCardsView
+                    user={user}
+                    myCards={filteredMyCards}
+                    registeredUsers={registeredUsers}
+                    onOpenPublishModal={() => setIsPublishModalOpen(true)}
+                    onEditCard={handleEditCard}
+                    onDeleteCard={handleDeleteCard}
+                    onContactClick={handleContactClick}
+                  />
+                )}
 
-              {/* TAB 5: MI CUENTA */}
-              {adminTab === 'cuenta' && (
-                <AccountView
-                  user={user}
-                  updateUser={updateUser}
-                  onOpenChangePassword={() => setIsChangePassModalOpen(true)}
-                  onNavigateToCards={() => setAdminTab('mis-fichas')}
-                  onSaveProfile={handleSaveProfile}
-                />
-              )}
+                {/* TAB 5: MI CUENTA */}
+                {adminTab === 'cuenta' && (
+                  <AccountView
+                    user={user}
+                    updateUser={updateUser}
+                    onOpenChangePassword={() => setIsChangePassModalOpen(true)}
+                    onNavigateToCards={() => setAdminTab('mis-fichas')}
+                    onSaveProfile={handleSaveProfile}
+                  />
+                )}
+              </Suspense>
             </div>
 
             {/* 4. FOOTER INSTITUCIONAL ESTILO SISGEIN */}
