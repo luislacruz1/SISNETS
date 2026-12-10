@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Users,
   GraduationCap,
@@ -15,8 +15,47 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import DynamicNetworkCanvas from '../DynamicNetworkCanvas';
+import { fetchRemoteDirectorio } from '../../lib/dataSyncService';
+
+const FALLBACK_PREVIEW_CARDS = [
+  {
+    id: 'preview-1',
+    institucion: 'Hospital Regional',
+    condicion: 'egresada',
+    apoyo: 'Orientación en internado hospitalario'
+  },
+  {
+    id: 'preview-2',
+    institucion: 'Centro Emergencia Mujer (CEM)',
+    condicion: 'egresada',
+    apoyo: 'Asesoría en peritajes e informes'
+  },
+  {
+    id: 'preview-3',
+    institucion: 'Centro de Salud San Jerónimo',
+    condicion: 'practicante',
+    apoyo: 'Apoyo en encuestas e investigación'
+  }
+];
 
 export default function PublicLanding({ setIsAuthModalOpen }) {
+  const [previewCards, setPreviewCards] = useState(FALLBACK_PREVIEW_CARDS);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchRemoteDirectorio()
+      .then((cards) => {
+        if (!isMounted || !Array.isArray(cards) || cards.length === 0) return;
+        const latestThree = [...cards]
+          .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+          .slice(0, 3);
+        setPreviewCards(latestThree);
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
   // Los 7 Pilares del Networking Estratégico
   const sietePilares = [
     {
@@ -195,62 +234,52 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
             <div className="lg:col-span-5 relative mt-6 lg:mt-0">
               <div className="relative space-y-3 sm:space-y-4 max-w-md mx-auto">
 
-                {/* Tarjeta 1: Colega Egresada - Hospital Regional */}
-                <motion.div
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className="p-4 sm:p-5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xl shadow-2xl flex items-center gap-3.5 sm:gap-4 hover:border-cyan-400/50 transition-colors"
-                >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold flex-shrink-0">
-                    <Hospital size={20} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <h4 className="font-bold text-xs text-white uppercase truncate">Hospital Regional</h4>
-                      <span className="text-[9px] font-black text-rose-300 bg-rose-500/15 border border-rose-400/30 px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">Egresada</span>
-                    </div>
-                    <p className="text-[11px] text-slate-300 truncate">Lic. Claudia Morales · Salud Mental</p>
-                    <span className="text-[10px] text-cyan-300 font-semibold block mt-0.5 truncate">🤝 Orientación en internado hospitalario</span>
-                  </div>
-                </motion.div>
+                {previewCards.map((card, idx) => {
+                  const isPracticante = card.condicion === 'practicante' || card.tipo?.toLowerCase().includes('practicante');
+                  const firstSupport = Array.isArray(card.fortalezas) && card.fortalezas.length > 0
+                    ? card.fortalezas[0]
+                    : (card.apoyo ? card.apoyo.split(' · ')[0] : 'Orientación y apoyo profesional');
 
-                {/* Tarjeta 2: Colega Egresada - Centro Emergencia Mujer */}
-                <motion.div
-                  animate={{ y: [0, 5, 0] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                  className="p-4 sm:p-5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xl shadow-2xl flex items-center gap-3.5 sm:gap-4 hover:border-cyan-400/50 transition-colors"
-                >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-500/20 text-cyan-400 flex items-center justify-center font-bold flex-shrink-0">
-                    <Building2 size={20} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <h4 className="font-bold text-xs text-white uppercase truncate">Centro Emergencia Mujer (CEM)</h4>
-                      <span className="text-[9px] font-black text-cyan-300 bg-cyan-500/15 border border-cyan-400/30 px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">Egresada</span>
-                    </div>
-                    <p className="text-[11px] text-slate-300 truncate">Lic. Mariana Gómez · Juzgado de Familia</p>
-                    <span className="text-[10px] text-cyan-300 font-semibold block mt-0.5 truncate">⚖️ Asesoría en peritajes e informes</span>
-                  </div>
-                </motion.div>
+                  const iconStyles = isPracticante
+                    ? 'bg-violet-500/20 text-violet-400'
+                    : idx === 0
+                      ? 'bg-rose-500/20 text-rose-400'
+                      : 'bg-blue-500/20 text-cyan-400';
 
-                {/* Tarjeta 3: Colega Practicante - Centro de Salud */}
-                <motion.div
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="p-4 sm:p-5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xl shadow-2xl flex items-center gap-3.5 sm:gap-4 hover:border-cyan-400/50 transition-colors"
-                >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center font-bold flex-shrink-0">
-                    <GraduationCap size={20} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <h4 className="font-bold text-xs text-white uppercase truncate">Centro de Salud San Jerónimo</h4>
-                      <span className="text-[9px] font-black text-violet-300 bg-violet-500/15 border border-violet-400/30 px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">Practicante</span>
-                    </div>
-                    <p className="text-[11px] text-slate-300 truncate">Valeria Sánchez · 9no Ciclo</p>
-                    <span className="text-[10px] text-violet-300 font-semibold block mt-0.5 truncate">🎓 Apoyo en encuestas e investigación</span>
-                  </div>
-                </motion.div>
+                  const badgeStyles = isPracticante
+                    ? 'text-violet-300 bg-violet-500/15 border-violet-400/30'
+                    : idx === 0
+                      ? 'text-rose-300 bg-rose-500/15 border-rose-400/30'
+                      : 'text-cyan-300 bg-cyan-500/15 border-cyan-400/30';
+
+                  const supportStyles = isPracticante ? 'text-violet-300' : 'text-cyan-300';
+
+                  return (
+                    <motion.div
+                      key={card.id || idx}
+                      animate={{ y: idx % 2 === 0 ? [0, -5, 0] : [0, 5, 0] }}
+                      transition={{ duration: 4 + idx * 0.5, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.5 }}
+                      className="p-4 sm:p-5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xl shadow-2xl flex items-center gap-3.5 sm:gap-4 hover:border-cyan-400/50 transition-colors"
+                    >
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center font-bold flex-shrink-0 ${iconStyles}`}>
+                        {isPracticante ? <GraduationCap size={20} /> : <Building2 size={20} />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="font-bold text-xs text-white uppercase truncate">
+                            {card.institucion || 'Institución Aliada'}
+                          </h4>
+                          <span className={`text-[9px] font-black border px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap ${badgeStyles}`}>
+                            {isPracticante ? 'Practicante' : 'Egresada'}
+                          </span>
+                        </div>
+                        <span className={`text-[11px] font-semibold block mt-1 truncate ${supportStyles}`}>
+                          🤝 {firstSupport}
+                        </span>
+                      </div>
+                    </motion.div>
+                  );
+                })}
 
                 {/* Banner del candado */}
                 <div className="text-center pt-2">
