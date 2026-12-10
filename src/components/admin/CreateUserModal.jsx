@@ -130,6 +130,7 @@ export default function CreateUserModal({ isOpen, onClose, onUserCreated, existi
       condicion: 'egresada',
       centro: '',
       sector: '',
+      avatar: '',
       estado: 'activa',
       verificada: true,
       fechaRegistro: new Date().toLocaleDateString('es-PE', {
