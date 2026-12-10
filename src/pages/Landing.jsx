@@ -247,20 +247,7 @@ export default function Landing() {
   }, []);
 
   const handleLogout = () => {
-    Swal.fire({
-      title: '¿Cerrar Sesión?',
-      text: '¿Deseas salir del sistema?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#0A1128',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: 'Sí, salir',
-      cancelButtonText: 'Cancelar'
-    }).then((res) => {
-      if (res.isConfirmed) {
-        logout();
-      }
-    });
+    logout();
   };
 
   const getUserInitials = (name) => {
