@@ -118,7 +118,7 @@ export default function ColleagueCard({
                 <span
                   className="inline-block px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider align-middle whitespace-nowrap shadow-xs bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-blue-500/25"
                 >
-                  {isPracticante ? 'Practicante' : 'Colega'}
+                  {isPracticante ? 'Practicante' : 'Egresada'}
                 </span>
                 {isPracticante && card.cicloEstudio && (
                   <span className="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold align-middle whitespace-nowrap bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
@@ -189,20 +189,20 @@ export default function ColleagueCard({
         {/* 2. DATOS LABORALES (Íconos con color encendido para resaltar) */}
         <div className="py-2.5 border-y border-slate-100 dark:border-slate-800/80 space-y-2 text-xs mb-3.5">
           {/* Centro Laboral */}
-          <div className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#1E2B58] via-[#141E3E] to-[#0A1128] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="flex items-start gap-2.5 text-slate-800 dark:text-slate-200">
+            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#1E2B58] via-[#141E3E] to-[#0A1128] text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
               <Building2 size={13} />
             </div>
-            <span className="font-bold truncate">{card.institucion}</span>
+            <span className="font-bold line-clamp-2 leading-snug">{card.institucion}</span>
           </div>
 
           {/* Cargo que ocupa */}
           {card.cargo && (
-            <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300 text-[11.5px]">
-              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#1E2B58] via-[#141E3E] to-[#0A1128] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="flex items-start gap-2.5 text-slate-600 dark:text-slate-300 text-[11.5px]">
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#1E2B58] via-[#141E3E] to-[#0A1128] text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
                 <Briefcase size={13} />
               </div>
-              <span className="font-semibold truncate">{card.cargo}</span>
+              <span className="font-semibold line-clamp-2 leading-snug">{card.cargo}</span>
             </div>
           )}
         </div>
