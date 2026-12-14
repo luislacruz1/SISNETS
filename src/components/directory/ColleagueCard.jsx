@@ -106,17 +106,14 @@ export default function ColleagueCard({
               </div>
             )}
 
-            {/* Nombre y Badge de Condición debajo del nombre */}
+            {/* Nombre y Badges en línea para aprovechar el espacio cuando el nombre ocupa 2 líneas */}
             <div className="min-w-0 flex-1">
               <h4 className="text-sm sm:text-base text-[#0A1128] dark:text-white leading-snug break-words transition-colors">
-                <span className="font-black group-hover:text-[#1E2B58] dark:group-hover:text-cyan-400">
+                <span className="font-black group-hover:text-[#1E2B58] dark:group-hover:text-cyan-400 mr-1.5 align-middle">
                   {formatTitleCase(card.nombre)}
                 </span>
-              </h4>
-              {/* Badges debajo del nombre: Condición + Ciclo */}
-              <div className="flex items-center gap-1.5 flex-wrap mt-1">
                 <span
-                  className="inline-block px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider align-middle whitespace-nowrap shadow-xs bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-blue-500/25"
+                  className="inline-block px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider align-middle whitespace-nowrap shadow-xs bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-blue-500/25 mr-1"
                 >
                   {isPracticante ? 'Practicante' : (isMasculineName(card.nombre) ? 'Egresado' : 'Egresada')}
                 </span>
@@ -125,7 +122,7 @@ export default function ColleagueCard({
                     {card.cicloEstudio}
                   </span>
                 )}
-              </div>
+              </h4>
             </div>
           </div>
 
