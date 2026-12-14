@@ -245,7 +245,7 @@ export default function PublishSupportModal({ isOpen, onClose, onPublish, initia
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-[2rem] p-5 sm:p-8 shadow-2xl relative z-10 border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-[2rem] p-5 sm:p-8 shadow-2xl relative z-10 border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto custom-scrollbar"
       >
         {/* Botón Cerrar */}
         <button
@@ -537,10 +537,10 @@ export default function PublishSupportModal({ isOpen, onClose, onPublish, initia
               <AnimatePresence>
                 {isDropdownOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: -8 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    className="absolute z-20 left-0 right-0 mt-1.5 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-h-60 overflow-y-auto space-y-1"
+                    exit={{ opacity: 0, y: 8 }}
+                    className="absolute bottom-full mb-2 z-40 left-0 right-0 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl max-h-60 overflow-y-auto custom-scrollbar space-y-1"
                   >
                     <div className="px-3 py-1.5 text-[10px] font-black uppercase text-slate-400 border-b border-slate-100 dark:border-slate-800">
                       Marca todas las opciones que apliquen:
