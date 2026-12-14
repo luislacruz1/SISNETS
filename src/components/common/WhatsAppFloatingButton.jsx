@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +8,14 @@ const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/JuUE97nTCbkBODNWfDYp6m?s=s
 export default function WhatsAppFloatingButton() {
   const { user } = useAuth();
   const [showTooltip, setShowTooltip] = useState(true);
+
+  // Auto-ocultar el globo informativo después de 6 segundos para despejar la vista
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowTooltip(false);
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Si el usuario es administrador, no mostramos el botón flotante en su panel
   if (user && user.rol === 'admin') {
@@ -24,7 +32,7 @@ export default function WhatsAppFloatingButton() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            className="relative bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold max-w-[210px] flex items-center justify-between gap-2"
+            className="relative bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 text-[11px] sm:text-xs font-semibold max-w-[175px] sm:max-w-[210px] flex items-center justify-between gap-1.5 sm:gap-2"
           >
             <a
               href={WHATSAPP_GROUP_URL}

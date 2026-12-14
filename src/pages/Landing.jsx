@@ -1451,7 +1451,33 @@ export default function Landing() {
               {/* TAB 1: DIRECTORIO VIVO DE COLEGAS CON ANIMACIÓN DINÁMICA */}
               {adminTab === 'directorio' && (
                 <div className="space-y-4 sm:space-y-6">
-                  {filteredCards.length > 0 ? (
+                  {isRefreshing && filteredCards.length === 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                      {[1, 2, 3].map((n) => (
+                        <div
+                          key={n}
+                          className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4 animate-pulse"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+                            <div className="flex-1 space-y-2">
+                              <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-lg w-3/4" />
+                              <div className="h-3 bg-slate-100 dark:bg-slate-800/70 rounded-lg w-1/2" />
+                            </div>
+                          </div>
+                          <div className="space-y-2 py-2 border-y border-slate-100 dark:border-slate-800">
+                            <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded-lg w-5/6" />
+                            <div className="h-3 bg-slate-100 dark:bg-slate-800/70 rounded-lg w-2/3" />
+                          </div>
+                          <div className="space-y-2">
+                            <div className="h-3 bg-slate-100 dark:bg-slate-800/70 rounded-lg w-full" />
+                            <div className="h-3 bg-slate-100 dark:bg-slate-800/70 rounded-lg w-4/5" />
+                          </div>
+                          <div className="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : filteredCards.length > 0 ? (
                     <motion.div 
                       layout
                       className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
@@ -1506,7 +1532,7 @@ export default function Landing() {
 
                   {/* Paginación en Card */}
                   {filteredCards.length > 0 && (
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:px-6 sm:py-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:px-6 sm:py-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
                       <div className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 text-center sm:text-left">
                         Mostrando <strong className="text-[#0A1128] dark:text-cyan-400">{startIndex + 1}</strong> - <strong className="text-[#0A1128] dark:text-cyan-400">{Math.min(startIndex + itemsPerPage, filteredCards.length)}</strong> de <strong className="text-[#0A1128] dark:text-cyan-400">{filteredCards.length}</strong> colegas
                       </div>
