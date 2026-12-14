@@ -118,7 +118,7 @@ export default function ColleagueCard({
                 <span
                   className="inline-block px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider align-middle whitespace-nowrap shadow-xs bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-blue-500/25"
                 >
-                  {isPracticante ? 'Practicante' : 'Egresada'}
+                  {isPracticante ? 'Practicante' : (isMasculineName(card.nombre) ? 'Egresado' : 'Egresada')}
                 </span>
                 {isPracticante && card.cicloEstudio && (
                   <span className="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold align-middle whitespace-nowrap bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
