@@ -474,17 +474,6 @@ export default function Landing() {
     }
 
     setEditingCard(null);
-
-    Swal.fire({
-      icon: 'success',
-      title: isEdit ? '¡Ficha Actualizada!' : '¡Centro Publicado en la Red!',
-      text: isEdit 
-        ? 'Tus cambios han sido guardados y ya están visibles con el nuevo diseño.'
-        : 'Tu ficha ya está visible para todas las colegas con tu contacto de WhatsApp.',
-      confirmButtonColor: '#0A1128',
-      timer: 2000,
-      showConfirmButton: false
-    });
   };
 
   const handleToggleUserRole = async (targetUser) => {
@@ -632,15 +621,6 @@ export default function Landing() {
         }
         await deleteRemoteUser(targetUser.id, targetUser.correo);
         window.dispatchEvent(new Event('sisnets_users_updated'));
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Usuaria Eliminada',
-          text: 'El registro ha sido removido exitosamente.',
-          confirmButtonColor: '#0A1128',
-          timer: 1500,
-          showConfirmButton: false
-        });
       }
     });
   };
@@ -814,14 +794,6 @@ export default function Landing() {
       if (result.isConfirmed) {
         setMentorCards((prev) => prev.filter((c) => c.id !== card.id));
         deleteRemoteDirectorioCard(card.id);
-        Swal.fire({
-          icon: 'success',
-          title: 'Ficha Retirada',
-          text: 'La publicación ha sido eliminada del directorio.',
-          confirmButtonColor: '#0A1128',
-          timer: 1600,
-          showConfirmButton: false
-        });
       }
     });
   };
