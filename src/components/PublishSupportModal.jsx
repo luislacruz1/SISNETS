@@ -599,27 +599,6 @@ export default function PublishSupportModal({ isOpen, onClose, onPublish, initia
               </motion.div>
             )}
 
-            {/* Badges de previsualización de lo seleccionado */}
-            {fortalezasSeleccionadas.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {fortalezasSeleccionadas.map((f) => (
-                  <span
-                    key={f}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-100/70 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold border border-cyan-200 dark:border-cyan-800/60"
-                  >
-                    <Check size={11} className="text-cyan-600 dark:text-cyan-400" />
-                    <span className="max-w-[200px] truncate">{f === 'OTRO' && otroTexto ? otroTexto : f}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleFortaleza(f)}
-                      className="hover:text-rose-500 ml-1 text-slate-400"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
 
           {/* Botón de Enviar */}
