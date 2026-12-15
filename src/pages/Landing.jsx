@@ -449,16 +449,24 @@ export default function Landing() {
     }
     setCurrentPage(1);
 
-    // 2. Sincronizar en lista de usuarias registradas si es nuevo
-    if (!isEdit) {
-      const exists = registeredUsers.some((u) => u.correo?.toLowerCase() === cardWithStatus.correo?.toLowerCase());
+    // 2. Sincronizar en lista de usuarias registradas solo si trae correo propio y no existe por correo, nombre o teléfono
+    if (!isEdit && cardWithStatus.correo) {
+      const cleanCardTel = (cardWithStatus.telefono || '').replace(/[^0-9]/g, '').slice(-9);
+      const exists = registeredUsers.some((u) => {
+        if (u.correo && u.correo.toLowerCase() === cardWithStatus.correo.toLowerCase()) return true;
+        const cleanUName = (u.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
+        if (cleanCardName && cleanUName && cleanCardName === cleanUName) return true;
+        const cleanUTel = (u.telefono || '').replace(/[^0-9]/g, '').slice(-9);
+        if (cleanCardTel && cleanUTel && cleanCardTel === cleanUTel) return true;
+        return false;
+      });
       if (!exists) {
         const newUserFromCard = {
           id: 'usr_' + Date.now(),
           nombre: cardWithStatus.nombre,
-          correo: cardWithStatus.correo || `usuario_${Date.now()}@sisnets.pe`,
+          correo: cardWithStatus.correo,
           telefono: cardWithStatus.telefono,
-          rol: user?.rol === 'admin' ? 'admin' : 'colegiada',
+          rol: 'colegiada',
           condicion: cardWithStatus.condicion,
           centro: cardWithStatus.institucion,
           sector: cardWithStatus.sector || 'Comunitario / ONGs',
