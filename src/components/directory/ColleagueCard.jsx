@@ -51,7 +51,7 @@ export default function ColleagueCard({
     if ((card.user_id && card.user_id === u.id) || (card.usuario_id && card.usuario_id === u.id)) return true;
     const cardName = (card.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
     const uName = (u.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
-    return cardName && uName && (cardName === uName || cardName.includes(uName) || uName.includes(cardName));
+    return cardName && uName && cardName === uName;
   });
 
   const effectiveAvatar = (card.avatar && card.avatar !== '/logo.png' && card.avatar !== '/logo.svg')
