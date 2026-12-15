@@ -410,14 +410,18 @@ export default function Landing() {
 
   const handleAddNewSupport = async (cardData) => {
     const isEdit = Boolean(editingCard);
+    const cleanCardName = (cardData.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
+    const cleanSessionName = (user?.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
+    const isForSessionUser = !isEdit && user && cleanCardName && cleanSessionName && cleanCardName === cleanSessionName;
+
     const cardWithStatus = {
       ...(editingCard || {}),
       ...cardData,
-      user_id: editingCard?.user_id || user?.id || cardData.user_id || `usr_${Date.now()}`,
-      correo: cardData.correo || editingCard?.correo || user?.correo || '',
+      user_id: isEdit ? (editingCard?.user_id || null) : (isForSessionUser ? (user?.id || null) : null),
+      correo: isEdit ? (cardData.correo || editingCard?.correo || '') : (isForSessionUser ? (cardData.correo || user?.correo || '') : (cardData.correo || '')),
       avatar: (cardData.avatar && cardData.avatar !== '/logo.png' && cardData.avatar !== '/logo.svg')
         ? cardData.avatar
-        : (editingCard?.avatar || user?.avatar || ''),
+        : (isEdit ? (editingCard?.avatar || '') : (isForSessionUser ? (user?.avatar || '') : '')),
       verificada: user?.rol === 'admin' ? true : (editingCard?.verificada ?? !!cardData.verificada)
     };
 
