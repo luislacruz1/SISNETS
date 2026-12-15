@@ -194,10 +194,14 @@ export default function PublishSupportModal({ isOpen, onClose, onPublish, initia
       ? (isMale ? 'Egresado' : 'Egresada') 
       : 'Practicante';
 
+    const cleanInputName = nombre.trim().toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
+    const cleanSessionName = (user?.nombre || '').toLowerCase().replace(/^(lic\.|licenciado|licenciada)\s*/i, '').trim();
+    const isForSessionUser = !initialCard && user && cleanInputName && cleanSessionName && cleanInputName === cleanSessionName;
+
     const newCard = {
       ...(initialCard || {}),
       id: initialCard?.id || ('col_' + Date.now()),
-      user_id: initialCard?.user_id || user?.id,
+      user_id: initialCard ? initialCard.user_id : (isForSessionUser ? user?.id : null),
       nombre: nombre.trim(),
       condicion: condicion, // 'egresada' | 'practicante'
       tipo: tipoCalculado,
@@ -211,8 +215,8 @@ export default function PublishSupportModal({ isOpen, onClose, onPublish, initia
       apoyo: textoApoyoFinal,
       fortalezas: listaApoyo,
       telefono: formattedTelefono,
-      correo: initialCard?.correo || user?.correo || '',
-      avatar: initialCard?.avatar || user?.avatar || '/logo.png'
+      correo: initialCard ? (initialCard.correo || '') : (isForSessionUser ? (user?.correo || '') : ''),
+      avatar: initialCard ? (initialCard.avatar || '/logo.png') : (isForSessionUser ? (user?.avatar || '/logo.png') : '/logo.png')
     };
 
     onPublish(newCard);
