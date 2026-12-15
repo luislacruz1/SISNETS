@@ -1,6 +1,6 @@
 import React from 'react';
 import { Menu } from 'lucide-react';
-import { isMasculineName } from '../../utils/genderHelper';
+import { isMasculineName, formatFirstNameAndSurnames } from '../../utils/genderHelper';
 
 export default function Navbar({
   isSidebarOpen,
@@ -43,8 +43,8 @@ export default function Navbar({
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Nombre y Rol solo visibles en Desktop (como en SISGEIN) */}
         <div className="text-right hidden sm:block select-none">
-          <span className="block font-bold text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 uppercase leading-tight tracking-tight truncate max-w-[200px]">
-            {user?.nombre?.replace(/^(Mg\.|Lic\.|Dr\.|Dra\.|Bach\.)\s+/i, '') || user?.nombre}
+          <span className="block font-bold text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 uppercase leading-tight tracking-tight truncate max-w-[220px]">
+            {formatFirstNameAndSurnames(user?.nombre)}
           </span>
           <span className="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider block mt-0.5">
             {user?.rol === 'admin'

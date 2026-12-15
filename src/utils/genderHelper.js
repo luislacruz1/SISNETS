@@ -153,3 +153,26 @@ export function formatShortName(fullName) {
   // "María Pía Marquez Cabanillas" -> "María Marquez"
   return formatTitleCase(`${tokens[0]} ${tokens[2]}`);
 }
+
+/**
+ * Extrae el primer nombre y los dos apellidos, respetando apellidos compuestos
+ * (ej: "Luis Jhonatan La Cruz Urbano" -> "Luis La Cruz Urbano",
+ *      "Ruth Lizeth Anastacio Moncada" -> "Ruth Anastacio Moncada").
+ */
+export function formatFirstNameAndSurnames(fullName) {
+  if (!fullName || typeof fullName !== 'string') return '';
+
+  const clean = fullName.trim().replace(/^(lic\.|licenciado|licenciada|mg\.|magister|dr\.|dra\.|doctor|doctora|bach\.|bachiller|prof\.|profesor|profesora|ing\.|sr\.|sra\.)\s+/i, '').trim();
+  const tokens = clean.split(/\s+/);
+  if (tokens.length <= 3) return formatTitleCase(clean);
+
+  const compoundPrefixes = new Set(['de', 'la', 'del', 'los', 'las', 'san', 'santa', 'da', 'di', 'van', 'von', 'mc', 'mac']);
+
+  // Si el segundo token ya es prefijo de apellido compuesto (ej: "Luis La Cruz Urbano")
+  if (compoundPrefixes.has(tokens[1].toLowerCase())) {
+    return formatTitleCase(tokens.join(' '));
+  }
+
+  // Caso estándar: primer nombre (tokens[0]) + apellidos (desde tokens[2] en adelante)
+  return formatTitleCase([tokens[0], ...tokens.slice(2)].join(' '));
+}
