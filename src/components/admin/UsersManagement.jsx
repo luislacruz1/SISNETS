@@ -346,20 +346,34 @@ export default function UsersManagement({
             </button>
 
             <div className="flex items-center gap-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                <button
-                  key={pageNum}
-                  type="button"
-                  onClick={() => setCurrentPage(pageNum)}
-                  className={`w-8 h-8 rounded-xl text-xs font-black transition active:scale-90 cursor-pointer flex items-center justify-center ${
-                    currentPage === pageNum
-                      ? 'bg-[#0A1128] dark:bg-cyan-500 text-white dark:text-[#050B18] shadow-sm ring-2 ring-cyan-500/20 scale-105'
-                      : 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              ))}
+              {(() => {
+                const pages = totalPages <= 5
+                  ? Array.from({ length: totalPages }, (_, i) => i + 1)
+                  : currentPage <= 3
+                    ? [1, 2, 3, 4, '...', totalPages]
+                    : currentPage >= totalPages - 2
+                      ? [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
+                      : [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
+
+                return pages.map((pageNum, idx) => (
+                  pageNum === '...' ? (
+                    <span key={`dots-${idx}`} className="px-1 text-xs text-slate-400 font-bold select-none">...</span>
+                  ) : (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-8 h-8 rounded-xl text-xs font-black transition active:scale-90 cursor-pointer flex items-center justify-center ${
+                        currentPage === pageNum
+                          ? 'bg-[#0A1128] dark:bg-cyan-500 text-white dark:text-[#050B18] shadow-sm ring-2 ring-cyan-500/20 scale-105'
+                          : 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  )
+                ));
+              })()}
             </div>
 
             <button
