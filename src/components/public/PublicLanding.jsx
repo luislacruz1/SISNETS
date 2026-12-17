@@ -476,13 +476,13 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
               </span>
 
               <h3 className="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent">
-                Stephanie Natalia Laos Arteaga
+                Mg. Stephanie Natalia Laos Arteaga
               </h3>
 
               <div className="w-16 h-1 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 my-4" />
 
-              <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-xl mx-auto leading-relaxed">
-                Impulsora de esta red estratégica de colaboración, respaldo profesional y articulación en Trabajo Social.
+              <p className="text-xs sm:text-base text-slate-200 font-medium max-w-2xl mx-auto leading-relaxed italic">
+                “Esta red es para que ninguna(o) empiece desde cero. Bienvenidas a su red. Bienvenidas, colegas!!!”
               </p>
             </div>
           </motion.div>
