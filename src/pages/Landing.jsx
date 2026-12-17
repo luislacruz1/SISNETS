@@ -1671,9 +1671,6 @@ export default function Landing() {
               <p className="text-[9px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
                 Fundadora: Stephanie Natalia Laos Arteaga
               </p>
-              <p className="text-[9px] sm:text-[12px] font-semibold text-slate-500 dark:text-slate-400 mt-1">
-                SISNETS v1.0
-              </p>
             </footer>
           </main>
         </div>

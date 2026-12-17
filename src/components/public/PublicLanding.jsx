@@ -454,21 +454,38 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
       </section>
 
       {/* ------------------------------------------------------------------
-          E. RECONOCIMIENTO A LA FUNDADORA (SIN FOTO)
+          E. RECONOCIMIENTO A LA FUNDADORA (MODERNO Y DINÁMICO, SIN FOTO)
           ------------------------------------------------------------------ */}
-      <section className="py-10 sm:py-14 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800/80">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <span className="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 text-[10px] font-black uppercase tracking-widest border border-blue-200/70 dark:border-blue-800/60 mb-3">
-              Fundadora de SISNETS
-            </span>
-            <h3 className="text-lg sm:text-2xl font-black text-[#0A1128] dark:text-white tracking-tight">
-              Stephanie Natalia Laos Arteaga
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-2 max-w-xl mx-auto leading-relaxed">
-              Impulsora de esta red estratégica de colaboración, respaldo profesional y articulación en Trabajo Social.
-            </p>
-          </div>
+      <section className="py-12 sm:py-16 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800/80">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5 }}
+            className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B132B] via-[#0E1A3D] to-[#060B18] p-7 sm:p-10 text-center border border-cyan-500/20 shadow-2xl shadow-[#0A1128]/20"
+          >
+            {/* Destellos sutiles de fondo */}
+            <div className="absolute -top-16 -left-16 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col items-center">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-black uppercase tracking-widest border border-cyan-400/30 mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                Fundadora de SISNETS
+              </span>
+
+              <h3 className="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent">
+                Stephanie Natalia Laos Arteaga
+              </h3>
+
+              <div className="w-16 h-1 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 my-4" />
+
+              <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-xl mx-auto leading-relaxed">
+                Impulsora de esta red estratégica de colaboración, respaldo profesional y articulación en Trabajo Social.
+              </p>
+            </div>
+          </motion.div>
         </div>
       </section>
 
@@ -530,9 +547,6 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
             </p>
             <p className="text-slate-300 font-semibold">
               Fundadora: Stephanie Natalia Laos Arteaga
-            </p>
-            <p className="text-slate-500 font-medium">
-              SISNETS v1.0
             </p>
           </div>
 
