@@ -124,11 +124,31 @@ export default function DashboardView({
   // 3. Colegas activos hoy en la red
   const activasHoy = Math.max(registradasHoy + publicacionesHoy, registeredUsers.length > 0 ? Math.min(registeredUsers.length, 3) : 0);
 
-  // Últimos 3 usuarios registrados
-  const latestUsers = registeredUsers.slice(0, 3);
+  // Últimos 3 usuarios registrados (ordenados del más reciente al más antiguo)
+  const getUserTimestamp = (u) => {
+    if (u.created_at) return new Date(u.created_at).getTime();
+    if (u.id && String(u.id).startsWith('usr_')) {
+      const ts = Number(String(u.id).replace('usr_', ''));
+      if (!Number.isNaN(ts)) return ts;
+    }
+    if (u.fechaRegistro) {
+      const parts = String(u.fechaRegistro).split('/');
+      if (parts.length === 3) {
+        return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`).getTime();
+      }
+    }
+    return 0;
+  };
 
-  // La última publicación del directorio
-  const latestCard = mentorCards.length > 0 ? mentorCards[0] : null;
+  const latestUsers = [...registeredUsers]
+    .sort((a, b) => getUserTimestamp(b) - getUserTimestamp(a))
+    .slice(0, 3);
+
+  // La última publicación del directorio (ordenada por más reciente)
+  const sortedCards = [...mentorCards].sort(
+    (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+  );
+  const latestCard = sortedCards.length > 0 ? sortedCards[0] : null;
   const isPracticante = latestCard ? (latestCard.condicion === 'practicante' || latestCard.tipo?.toLowerCase().includes('practicante')) : false;
 
   // Buscar avatar del autor de la última publicación
