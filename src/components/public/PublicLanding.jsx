@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import DynamicNetworkCanvas from '../DynamicNetworkCanvas';
-import { fetchRemoteDirectorio } from '../../lib/dataSyncService';
+import { fetchRemoteDirectorio, fetchRemoteUsers } from '../../lib/dataSyncService';
 
 const FALLBACK_PREVIEW_CARDS = [
   {
@@ -40,16 +40,33 @@ const FALLBACK_PREVIEW_CARDS = [
 
 export default function PublicLanding({ setIsAuthModalOpen }) {
   const [previewCards, setPreviewCards] = useState(FALLBACK_PREVIEW_CARDS);
+  const [networkStats, setNetworkStats] = useState({
+    colegas: 115,
+    instituciones: 24
+  });
 
   useEffect(() => {
     let isMounted = true;
-    fetchRemoteDirectorio()
-      .then((cards) => {
-        if (!isMounted || !Array.isArray(cards) || cards.length === 0) return;
-        const latestThree = [...cards]
-          .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
-          .slice(0, 3);
-        setPreviewCards(latestThree);
+    Promise.all([fetchRemoteDirectorio(), fetchRemoteUsers()])
+      .then(([cards, users]) => {
+        if (!isMounted) return;
+        if (Array.isArray(cards) && cards.length > 0) {
+          const latestThree = [...cards]
+            .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+            .slice(0, 3);
+          setPreviewCards(latestThree);
+
+          const uniqueInstitutions = new Set(
+            cards.map((c) => (c.institucion || '').trim().toLowerCase()).filter(Boolean)
+          ).size;
+
+          setNetworkStats((prev) => ({
+            colegas: Array.isArray(users) && users.length > 0 ? users.length : prev.colegas,
+            instituciones: uniqueInstitutions > 0 ? uniqueInstitutions : prev.instituciones
+          }));
+        } else if (Array.isArray(users) && users.length > 0) {
+          setNetworkStats((prev) => ({ ...prev, colegas: users.length }));
+        }
       })
       .catch(() => {});
     return () => {
@@ -128,7 +145,7 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
       {/* ------------------------------------------------------------------
           1. NAVBAR SUPERIOR PARA VISITANTES
           ------------------------------------------------------------------ */}
-      <header className="sticky top-0 z-50 bg-[#0A1128] text-white border-b border-cyan-500/20 shadow-xl shadow-black/30 backdrop-blur-md">
+      <header className="sticky top-0 z-50 bg-[#0A1128]/85 text-white border-b border-cyan-500/20 shadow-xl shadow-black/30 backdrop-blur-xl supports-[backdrop-filter]:bg-[#0A1128]/80">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
 
           {/* Logo y Branding SISNETS */}
@@ -296,7 +313,39 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
       </section>
 
       {/* ------------------------------------------------------------------
-          B. SECCIÓN: ¿QUÉ ES EL NETWORKING DE TRABAJADORES SOCIALES?
+          B. FRANJA DE CIFRAS DE IMPACTO EN VIVO
+          ------------------------------------------------------------------ */}
+      <section className="bg-[#070E24] border-y border-cyan-500/15 py-6 sm:py-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-center">
+          <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+            <span className="block text-2xl sm:text-3xl font-black text-cyan-400">
+              +{networkStats.colegas}
+            </span>
+            <span className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 mt-1">
+              Colegas en la Red
+            </span>
+          </div>
+          <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+            <span className="block text-2xl sm:text-3xl font-black text-white">
+              +{networkStats.instituciones}
+            </span>
+            <span className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 mt-1">
+              Instituciones Conectadas
+            </span>
+          </div>
+          <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+            <span className="block text-2xl sm:text-3xl font-black text-emerald-400">
+              100%
+            </span>
+            <span className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 mt-1">
+              Contacto Directo WhatsApp
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------------
+          C. SECCIÓN: ¿QUÉ ES EL NETWORKING DE TRABAJADORES SOCIALES?
           ------------------------------------------------------------------ */}
       <section id="que-es" className="py-12 sm:py-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -388,7 +437,62 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
       </section>
 
       {/* ------------------------------------------------------------------
-          D. LOS 7 PILARES DEL NETWORKING ESTRATÉGICO (PRESENTACIÓN DE EJES)
+          D. ¿CÓMO FUNCIONA EN 3 PASOS?
+          ------------------------------------------------------------------ */}
+      <section className="py-12 sm:py-16 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+            <span className="text-xs font-black uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 mb-2 block">
+              Fácil y Rápido
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0A1128] dark:text-white uppercase tracking-tight">
+              ¿Cómo funciona en 3 pasos?
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            {[
+              {
+                step: '01',
+                title: 'Inicia Sesión',
+                desc: 'Accede con tu cuenta de SISNETS para desbloquear el directorio completo de colegas.'
+              },
+              {
+                step: '02',
+                title: 'Encuentra tu Apoyo',
+                desc: 'Filtra por condición (egresada o practicante), institución o temática de orientación.'
+              },
+              {
+                step: '03',
+                title: 'Conecta por WhatsApp',
+                desc: 'Escríbele directamente al instante para coordinar casos, mentoría o prácticas.'
+              }
+            ].map((item, idx) => (
+              <motion.div
+                key={item.step}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.4, delay: idx * 0.1 }}
+                className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg hover:border-cyan-500/40 transition-all"
+              >
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-[#050B18] font-black text-xs mb-4 shadow-sm">
+                  {item.step}
+                </span>
+                <h3 className="text-base font-black text-[#0A1128] dark:text-white uppercase tracking-tight mb-1.5">
+                  {item.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                  {item.desc}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------------
+          E. LOS 7 PILARES DEL NETWORKING ESTRATÉGICO (PRESENTACIÓN DE EJES)
           ------------------------------------------------------------------ */}
       <section id="pilares" className="py-12 sm:py-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -407,11 +511,16 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {sietePilares.map((pilar) => {
+            {sietePilares.map((pilar, idx) => {
               const Icon = pilar.icono;
               return (
-                <div
+                <motion.div
                   key={pilar.numero}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.4, delay: (idx % 3) * 0.08 }}
+                  whileHover={{ y: -4 }}
                   className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-cyan-500/40 transition-all flex flex-col justify-between group"
                 >
                   <div>
@@ -445,7 +554,7 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
                     <span>Disponible en la Red</span>
                     <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
