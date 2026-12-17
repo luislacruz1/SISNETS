@@ -145,7 +145,7 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
       {/* ------------------------------------------------------------------
           1. NAVBAR SUPERIOR PARA VISITANTES
           ------------------------------------------------------------------ */}
-      <header className="sticky top-0 z-50 bg-[#0A1128]/85 text-white border-b border-cyan-500/20 shadow-xl shadow-black/30 backdrop-blur-xl supports-[backdrop-filter]:bg-[#0A1128]/80">
+      <header className="sticky top-0 z-50 bg-[#0A1128] text-white border-b border-cyan-500/20 shadow-xl shadow-black/30">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
 
           {/* Logo y Branding SISNETS */}
@@ -316,21 +316,13 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
           B. FRANJA DE CIFRAS DE IMPACTO EN VIVO
           ------------------------------------------------------------------ */}
       <section className="bg-[#070E24] border-y border-cyan-500/15 py-6 sm:py-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-center">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 text-center">
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
             <span className="block text-2xl sm:text-3xl font-black text-cyan-400">
               +{networkStats.colegas}
             </span>
             <span className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 mt-1">
               Colegas en la Red
-            </span>
-          </div>
-          <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-            <span className="block text-2xl sm:text-3xl font-black text-white">
-              +{networkStats.instituciones}
-            </span>
-            <span className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 mt-1">
-              Instituciones Conectadas
             </span>
           </div>
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
