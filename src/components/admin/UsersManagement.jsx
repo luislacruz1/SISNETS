@@ -12,7 +12,8 @@ import {
   User,
   Search,
   MoreVertical,
-  X
+  X,
+  KeyRound
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Swal from 'sweetalert2';
@@ -89,6 +90,78 @@ export default function UsersManagement({
     });
 
     closeEditModal();
+  };
+
+  const handleResetPassword = async (targetUser) => {
+    if (!targetUser) return;
+    const newTempPassword = `Sisnets${Math.floor(10 + Math.random() * 89)}`;
+    const updatedUser = {
+      ...targetUser,
+      password: newTempPassword,
+      debeCambiarPassword: true
+    };
+
+    if (handleUpdateUser) {
+      await handleUpdateUser(updatedUser);
+    }
+
+    const loginUrl = typeof window !== 'undefined' ? window.location.origin : 'https://sisnets.vercel.app';
+    const waDigits = (targetUser.telefono || '').replace(/[^0-9]/g, '');
+    const accessMessage = `¡Hola ${targetUser.nombre}! Tu contraseña de SISNETS ha sido restablecida.\n\nTus nuevos datos de acceso son:\n🔗 Enlace: ${loginUrl}\n📧 Correo: ${targetUser.correo}\n🔑 Contraseña temporal: ${newTempPassword}\n\nAl ingresar por primera vez, el sistema te pedirá cambiar tu contraseña.`;
+    const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(accessMessage)}`;
+
+    // Envío automático por correo electrónico
+    let emailSent = false;
+    try {
+      const res = await fetch('/api/send-welcome-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: targetUser.nombre,
+          correo: targetUser.correo,
+          password: newTempPassword,
+          loginUrl
+        })
+      });
+      emailSent = res.ok;
+    } catch (err) {
+      emailSent = false;
+    }
+
+    Swal.fire({
+      icon: 'success',
+      title: 'Contraseña Restablecida',
+      html: `
+        <div style="text-align: left; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; margin-top: 10px;">
+          <p style="font-size: 13px; font-weight: 700; color: #0A1128; margin-bottom: 6px;">${targetUser.nombre}</p>
+          <p style="font-size: 12px; color: #475569; margin: 4px 0;"><strong>Correo:</strong> ${targetUser.correo}</p>
+          <p style="font-size: 12px; color: #475569; margin: 4px 0;">
+            <strong>Nueva Clave Temporal:</strong>
+            <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-family: monospace;">${newTempPassword}</span>
+          </p>
+        </div>
+        <p style="font-size: 11px; margin-top: 10px; font-weight: 700; color: ${emailSent ? '#059669' : '#b45309'};">
+          ${emailSent ? 'Correo enviado automáticamente al usuario.' : 'No se pudo enviar el correo automático. Usa WhatsApp o Copiar.'}
+        </p>
+        <div style="display: flex; gap: 8px; margin-top: 10px;">
+          ${waDigits ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #25D366; color: #ffffff; border-radius: 12px; font-size: 12px; font-weight: 800; text-decoration: none; text-transform: uppercase;">Enviar por WhatsApp</a>` : ''}
+          <button type="button" id="btn-copy-reset-pass" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #f1f5f9; color: #0A1128; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase;">Copiar Datos</button>
+        </div>
+      `,
+      didOpen: () => {
+        const copyBtn = document.getElementById('btn-copy-reset-pass');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(accessMessage);
+              copyBtn.textContent = '¡Copiado!';
+            } catch (e) {}
+          });
+        }
+      },
+      confirmButtonText: 'Cerrar',
+      confirmButtonColor: '#0A1128'
+    });
   };
 
   // Paginación local para el módulo de usuarias
@@ -229,7 +302,20 @@ export default function UsersManagement({
                                 <span>{isAdmin ? 'Quitar Administradora' : 'Designar Administradora'}</span>
                               </button>
 
-                              {/* 2. Editar */}
+                              {/* 2. Restablecer Contraseña */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuUserId(null);
+                                  handleResetPassword(u);
+                                }}
+                                className="w-full px-3.5 py-2 text-left font-bold text-cyan-700 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 flex items-center gap-2.5 transition"
+                              >
+                                <KeyRound size={14} className="text-cyan-600 dark:text-cyan-400" />
+                                <span>Restablecer Contraseña</span>
+                              </button>
+
+                              {/* 3. Editar */}
                               <button
                                 type="button"
                                 onClick={() => {
