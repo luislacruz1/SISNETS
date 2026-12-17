@@ -454,7 +454,26 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
       </section>
 
       {/* ------------------------------------------------------------------
-          E. BANNER FINAL CTA (LLAMADO A INICIAR SESIÓN)
+          E. RECONOCIMIENTO A LA FUNDADORA (SIN FOTO)
+          ------------------------------------------------------------------ */}
+      <section className="py-10 sm:py-14 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800/80">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <span className="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 text-[10px] font-black uppercase tracking-widest border border-blue-200/70 dark:border-blue-800/60 mb-3">
+              Fundadora de SISNETS
+            </span>
+            <h3 className="text-lg sm:text-2xl font-black text-[#0A1128] dark:text-white tracking-tight">
+              Stephanie Natalia Laos Arteaga
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-2 max-w-xl mx-auto leading-relaxed">
+              Impulsora de esta red estratégica de colaboración, respaldo profesional y articulación en Trabajo Social.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------------
+          F. BANNER FINAL CTA (LLAMADO A INICIAR SESIÓN)
           ------------------------------------------------------------------ */}
       <section className="py-12 sm:py-20 bg-gradient-to-br from-[#0A1128] via-[#0E1A3D] to-[#050B18] text-white relative overflow-hidden">
         <DynamicNetworkCanvas />
@@ -508,6 +527,9 @@ export default function PublicLanding({ setIsAuthModalOpen }) {
           <div className="text-center sm:text-right text-[11px] space-y-1">
             <p className="text-slate-400">
               © 2026. Todos los derechos reservados.
+            </p>
+            <p className="text-slate-300 font-semibold">
+              Fundadora: Stephanie Natalia Laos Arteaga
             </p>
             <p className="text-slate-500 font-medium">
               SISNETS v1.0
