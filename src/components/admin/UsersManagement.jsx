@@ -13,7 +13,10 @@ import {
   Search,
   MoreVertical,
   X,
-  KeyRound
+  KeyRound,
+  CheckCircle2,
+  Copy,
+  Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Swal from 'sweetalert2';
@@ -33,6 +36,8 @@ export default function UsersManagement({
   // Estado para el modal de edición
   const [editingUser, setEditingUser] = useState(null);
   const [openMenuUserId, setOpenMenuUserId] = useState(null);
+  const [resetPassInfo, setResetPassInfo] = useState(null);
+  const [resetCopied, setResetCopied] = useState(false);
   const [editForm, setEditForm] = useState({
     nombre: '',
     telefono: '',
@@ -110,8 +115,17 @@ export default function UsersManagement({
     const accessMessage = `¡Hola ${targetUser.nombre}! Tu contraseña de SISNETS ha sido restablecida.\n\nTus nuevos datos de acceso son:\n🔗 Enlace: ${loginUrl}\n📧 Correo: ${targetUser.correo}\n🔑 Contraseña temporal: ${newTempPassword}\n\nAl ingresar por primera vez, el sistema te pedirá cambiar tu contraseña.`;
     const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(accessMessage)}`;
 
+    setResetCopied(false);
+    setResetPassInfo({
+      nombre: targetUser.nombre,
+      correo: targetUser.correo,
+      password: newTempPassword,
+      waUrl: waDigits ? waUrl : null,
+      accessMessage,
+      emailStatus: 'sending'
+    });
+
     // Envío automático por correo electrónico
-    let emailSent = false;
     try {
       const res = await fetch('/api/send-welcome-email', {
         method: 'POST',
@@ -123,45 +137,10 @@ export default function UsersManagement({
           loginUrl
         })
       });
-      emailSent = res.ok;
+      setResetPassInfo((prev) => (prev ? { ...prev, emailStatus: res.ok ? 'sent' : 'error' } : prev));
     } catch (err) {
-      emailSent = false;
+      setResetPassInfo((prev) => (prev ? { ...prev, emailStatus: 'error' } : prev));
     }
-
-    Swal.fire({
-      icon: 'success',
-      title: 'Contraseña Restablecida',
-      html: `
-        <div style="text-align: left; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; margin-top: 10px;">
-          <p style="font-size: 13px; font-weight: 700; color: #0A1128; margin-bottom: 6px;">${targetUser.nombre}</p>
-          <p style="font-size: 12px; color: #475569; margin: 4px 0;"><strong>Correo:</strong> ${targetUser.correo}</p>
-          <p style="font-size: 12px; color: #475569; margin: 4px 0;">
-            <strong>Nueva Clave Temporal:</strong>
-            <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-family: monospace;">${newTempPassword}</span>
-          </p>
-        </div>
-        <p style="font-size: 11px; margin-top: 10px; font-weight: 700; color: ${emailSent ? '#059669' : '#b45309'};">
-          ${emailSent ? 'Correo enviado automáticamente al usuario.' : 'No se pudo enviar el correo automático. Usa WhatsApp o Copiar.'}
-        </p>
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          ${waDigits ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #25D366; color: #ffffff; border-radius: 12px; font-size: 12px; font-weight: 800; text-decoration: none; text-transform: uppercase;">Enviar por WhatsApp</a>` : ''}
-          <button type="button" id="btn-copy-reset-pass" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; background: #f1f5f9; color: #0A1128; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase;">Copiar Datos</button>
-        </div>
-      `,
-      didOpen: () => {
-        const copyBtn = document.getElementById('btn-copy-reset-pass');
-        if (copyBtn) {
-          copyBtn.addEventListener('click', async () => {
-            try {
-              await navigator.clipboard.writeText(accessMessage);
-              copyBtn.textContent = '¡Copiado!';
-            } catch (e) {}
-          });
-        }
-      },
-      confirmButtonText: 'Cerrar',
-      confirmButtonColor: '#0A1128'
-    });
   };
 
   // Paginación local para el módulo de usuarias
@@ -647,6 +626,147 @@ export default function UsersManagement({
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+      {/* ------------------------------------------------------------------ */}
+      {/* 6. MODAL MODERNO DE CONTRASEÑA RESTABLECIDA                        */}
+      {/* ------------------------------------------------------------------ */}
+      <AnimatePresence>
+        {resetPassInfo && (
+          <div className="fixed inset-0 z-[130] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setResetPassInfo(null)}
+              className="fixed inset-0 bg-[#050B18]/75 backdrop-blur-md"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden relative z-10 p-6 sm:p-7 space-y-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+                    <CheckCircle2 size={24} />
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-black text-[#0A1128] dark:text-white tracking-tight leading-tight">
+                      ¡Contraseña Restablecida!
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                      Nuevas credenciales listas para compartir
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setResetPassInfo(null)}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  title="Cerrar"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Tarjeta de Credenciales */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700/80 space-y-3">
+                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-200/80 dark:border-slate-700/80">
+                  <div className="w-8 h-8 rounded-xl bg-[#0A1128] dark:bg-cyan-500/20 text-white dark:text-cyan-400 flex items-center justify-center shrink-0">
+                    <User size={15} />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      Usuario
+                    </span>
+                    <span className="block text-sm font-black text-[#0A1128] dark:text-white truncate">
+                      {resetPassInfo.nombre}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold">Correo:</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                      {resetPassInfo.correo}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold">Nueva Clave:</span>
+                    <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-mono font-black tracking-wider">
+                      {resetPassInfo.password}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Botones de Envío y Copiado */}
+              <div className={`grid grid-cols-1 ${resetPassInfo.waUrl ? 'sm:grid-cols-2' : ''} gap-2.5`}>
+                {resetPassInfo.waUrl && (
+                  <a
+                    href={resetPassInfo.waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-xs uppercase tracking-wider shadow-md shadow-[#25D366]/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  >
+                    <img src="/logo-wsp.png" alt="WhatsApp" className="w-4 h-4 object-contain shrink-0" />
+                    Enviar por WhatsApp
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(resetPassInfo.accessMessage);
+                      setResetCopied(true);
+                      setTimeout(() => setResetCopied(false), 2000);
+                    } catch (err) {
+                      console.error('Error al copiar:', err);
+                    }
+                  }}
+                  className={`py-2.5 px-4 rounded-xl font-black text-xs uppercase tracking-wider border transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer ${
+                    resetCopied
+                      ? 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-400 text-cyan-700 dark:text-cyan-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {resetCopied ? <Check size={15} /> : <Copy size={15} />}
+                  {resetCopied ? '¡Copiado!' : 'Copiar Datos'}
+                </button>
+              </div>
+
+              {/* Estado de envío automático por correo */}
+              <div className={`px-3.5 py-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-2 ${
+                resetPassInfo.emailStatus === 'sent'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
+                  : resetPassInfo.emailStatus === 'sending'
+                    ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300'
+                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
+              }`}>
+                <Mail size={14} className="shrink-0" />
+                <span>
+                  {resetPassInfo.emailStatus === 'sent'
+                    ? 'Correo enviado automáticamente.'
+                    : resetPassInfo.emailStatus === 'sending'
+                      ? 'Enviando correo automáticamente...'
+                      : 'No se pudo enviar el correo automático. Usa WhatsApp o Copiar Datos.'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setResetPassInfo(null)}
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1E2B58] via-[#141E3E] to-[#0A1128] hover:from-[#25366D] hover:via-[#1A264F] hover:to-[#0D1533] text-white font-black text-xs uppercase tracking-wider shadow-md shadow-[#0A1128]/25 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                Entendido y Cerrar
+              </button>
             </motion.div>
           </div>
         )}
