@@ -13,10 +13,7 @@ import {
   Search,
   MoreVertical,
   X,
-  KeyRound,
-  CheckCircle2,
-  Copy,
-  Check
+  Calendar
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Swal from 'sweetalert2';
@@ -36,8 +33,6 @@ export default function UsersManagement({
   // Estado para el modal de edición
   const [editingUser, setEditingUser] = useState(null);
   const [openMenuUserId, setOpenMenuUserId] = useState(null);
-  const [resetPassInfo, setResetPassInfo] = useState(null);
-  const [resetCopied, setResetCopied] = useState(false);
   const [editForm, setEditForm] = useState({
     nombre: '',
     telefono: '',
@@ -95,52 +90,6 @@ export default function UsersManagement({
     });
 
     closeEditModal();
-  };
-
-  const handleResetPassword = async (targetUser) => {
-    if (!targetUser) return;
-    const newTempPassword = `Sisnets${Math.floor(10 + Math.random() * 89)}`;
-    const updatedUser = {
-      ...targetUser,
-      password: newTempPassword,
-      debeCambiarPassword: true
-    };
-
-    if (handleUpdateUser) {
-      await handleUpdateUser(updatedUser);
-    }
-
-    const loginUrl = typeof window !== 'undefined' ? window.location.origin : 'https://sisnets.vercel.app';
-    const waDigits = (targetUser.telefono || '').replace(/[^0-9]/g, '');
-    const accessMessage = `¡Hola ${targetUser.nombre}! Tu contraseña de SISNETS ha sido restablecida.\n\nTus nuevos datos de acceso son:\n🔗 Enlace: ${loginUrl}\n📧 Correo: ${targetUser.correo}\n🔑 Contraseña temporal: ${newTempPassword}\n\nAl ingresar por primera vez, el sistema te pedirá cambiar tu contraseña.`;
-    const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(accessMessage)}`;
-
-    setResetCopied(false);
-    setResetPassInfo({
-      nombre: targetUser.nombre,
-      correo: targetUser.correo,
-      password: newTempPassword,
-      waUrl: waDigits ? waUrl : null,
-      accessMessage,
-      emailStatus: 'sending'
-    });
-
-    // Envío automático por correo electrónico
-    try {
-      const res = await fetch('/api/send-welcome-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nombre: targetUser.nombre,
-          correo: targetUser.correo,
-          password: newTempPassword,
-          loginUrl
-        })
-      });
-      setResetPassInfo((prev) => (prev ? { ...prev, emailStatus: res.ok ? 'sent' : 'error' } : prev));
-    } catch (err) {
-      setResetPassInfo((prev) => (prev ? { ...prev, emailStatus: 'error' } : prev));
-    }
   };
 
   // Paginación local para el módulo de usuarias
@@ -281,20 +230,7 @@ export default function UsersManagement({
                                 <span>{isAdmin ? 'Quitar Administradora' : 'Designar Administradora'}</span>
                               </button>
 
-                              {/* 2. Restablecer Contraseña */}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuUserId(null);
-                                  handleResetPassword(u);
-                                }}
-                                className="w-full px-3.5 py-2 text-left font-bold text-cyan-700 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 flex items-center gap-2.5 transition"
-                              >
-                                <KeyRound size={14} className="text-cyan-600 dark:text-cyan-400" />
-                                <span>Restablecer Contraseña</span>
-                              </button>
-
-                              {/* 3. Editar */}
+                              {/* 2. Editar */}
                               <button
                                 type="button"
                                 onClick={() => {
@@ -354,6 +290,24 @@ export default function UsersManagement({
                           </span>
                           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 tracking-tight leading-snug mt-0.5 block truncate">
                             {u.telefono || 'Sin teléfono'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Divisor sutil */}
+                      <div className="border-t border-slate-200/60 dark:border-slate-800/60" />
+
+                      {/* Fecha de Registro */}
+                      <div className="flex items-center gap-2.5 min-w-0" title={`Fecha de registro: ${u.fechaRegistro || 'No registrada'}`}>
+                        <div className="w-7 h-7 rounded-lg bg-blue-500/10 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                          <Calendar size={14} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-[8px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">
+                            Fecha de Registro
+                          </span>
+                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 tracking-tight leading-snug mt-0.5 block truncate">
+                            {u.fechaRegistro || 'Reciente'}
                           </span>
                         </div>
                       </div>
@@ -626,147 +580,6 @@ export default function UsersManagement({
                   </button>
                 </div>
               </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-      {/* ------------------------------------------------------------------ */}
-      {/* 6. MODAL MODERNO DE CONTRASEÑA RESTABLECIDA                        */}
-      {/* ------------------------------------------------------------------ */}
-      <AnimatePresence>
-        {resetPassInfo && (
-          <div className="fixed inset-0 z-[130] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setResetPassInfo(null)}
-              className="fixed inset-0 bg-[#050B18]/75 backdrop-blur-md"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden relative z-10 p-6 sm:p-7 space-y-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
-                    <CheckCircle2 size={24} />
-                  </div>
-                  <div>
-                    <h3 className="text-base sm:text-lg font-black text-[#0A1128] dark:text-white tracking-tight leading-tight">
-                      ¡Contraseña Restablecida!
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                      Nuevas credenciales listas para compartir
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setResetPassInfo(null)}
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                  title="Cerrar"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              {/* Tarjeta de Credenciales */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700/80 space-y-3">
-                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-200/80 dark:border-slate-700/80">
-                  <div className="w-8 h-8 rounded-xl bg-[#0A1128] dark:bg-cyan-500/20 text-white dark:text-cyan-400 flex items-center justify-center shrink-0">
-                    <User size={15} />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
-                      Usuario
-                    </span>
-                    <span className="block text-sm font-black text-[#0A1128] dark:text-white truncate">
-                      {resetPassInfo.nombre}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-2 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500 dark:text-slate-400 font-semibold">Correo:</span>
-                    <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
-                      {resetPassInfo.correo}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500 dark:text-slate-400 font-semibold">Nueva Clave:</span>
-                    <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-mono font-black tracking-wider">
-                      {resetPassInfo.password}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Botones de Envío y Copiado */}
-              <div className={`grid grid-cols-1 ${resetPassInfo.waUrl ? 'sm:grid-cols-2' : ''} gap-2.5`}>
-                {resetPassInfo.waUrl && (
-                  <a
-                    href={resetPassInfo.waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-xs uppercase tracking-wider shadow-md shadow-[#25D366]/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                  >
-                    <img src="/logo-wsp.png" alt="WhatsApp" className="w-4 h-4 object-contain shrink-0" />
-                    Enviar por WhatsApp
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(resetPassInfo.accessMessage);
-                      setResetCopied(true);
-                      setTimeout(() => setResetCopied(false), 2000);
-                    } catch (err) {
-                      console.error('Error al copiar:', err);
-                    }
-                  }}
-                  className={`py-2.5 px-4 rounded-xl font-black text-xs uppercase tracking-wider border transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer ${
-                    resetCopied
-                      ? 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-400 text-cyan-700 dark:text-cyan-300'
-                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  {resetCopied ? <Check size={15} /> : <Copy size={15} />}
-                  {resetCopied ? '¡Copiado!' : 'Copiar Datos'}
-                </button>
-              </div>
-
-              {/* Estado de envío automático por correo */}
-              <div className={`px-3.5 py-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-2 ${
-                resetPassInfo.emailStatus === 'sent'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
-                  : resetPassInfo.emailStatus === 'sending'
-                    ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300'
-                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
-              }`}>
-                <Mail size={14} className="shrink-0" />
-                <span>
-                  {resetPassInfo.emailStatus === 'sent'
-                    ? 'Correo enviado automáticamente.'
-                    : resetPassInfo.emailStatus === 'sending'
-                      ? 'Enviando correo automáticamente...'
-                      : 'No se pudo enviar el correo automático. Usa WhatsApp o Copiar Datos.'}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setResetPassInfo(null)}
-                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1E2B58] via-[#141E3E] to-[#0A1128] hover:from-[#25366D] hover:via-[#1A264F] hover:to-[#0D1533] text-white font-black text-xs uppercase tracking-wider shadow-md shadow-[#0A1128]/25 transition-all active:scale-[0.98] cursor-pointer"
-              >
-                Entendido y Cerrar
-              </button>
             </motion.div>
           </div>
         )}
